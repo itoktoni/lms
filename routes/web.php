@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\DashboardController;
 use App\Models\Notification;
 use Buki\AutoRoute\Facades\Route;
@@ -31,6 +32,25 @@ Route::middleware(['auth', 'verified', 'access'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::auto('/user', 'UsersController', ['name' => 'user']);
+
+    // CMS Routes
+    Route::auto('/cms/content-type', 'Cms\ContentTypeController', ['name' => 'content-type']);
+    Route::auto('/cms/custom-field', 'Cms\CustomFieldController', ['name' => 'custom-field']);
+    Route::auto('/cms/field-group', 'Cms\FieldGroupController', ['name' => 'field-group']);
+    Route::auto('/cms/content-entry', 'Cms\ContentEntryController', ['name' => 'content-entry']);
+    Route::auto('/cms/category', 'Cms\CategoryController', ['name' => 'category']);
+    Route::auto('/cms/tag', 'Cms\TagController', ['name' => 'tag']);
+    Route::auto('/cms/menu', 'Cms\MenuController', ['name' => 'menu']);
+
+    // Field Group HTML API (AJAX section loading)
+    Route::get('api/field-group/{fieldGroup}/html', [\App\Http\Controllers\Cms\ContentEntryController::class, 'getFieldGroupHtml'])->name('api.field-group.html');
+
+    // Media API Routes
+    Route::prefix('api/media')->group(function () {
+        Route::get('/', [MediaController::class, 'index']);
+        Route::post('/upload', [MediaController::class, 'upload']);
+        Route::delete('/{media}', [MediaController::class, 'destroy']);
+    });
 
     Route::prefix('notifications-web')->group(function () {
         Route::get('/', function (Request $request) {

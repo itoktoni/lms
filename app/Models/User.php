@@ -79,9 +79,9 @@ class User extends Authenticatable
         ];
     }
 
-    public static function field_name()
+    public static function field_name(): string
     {
-        return 'users_nama';
+        return 'name';
     }
 
     public function isDeveloper(): bool

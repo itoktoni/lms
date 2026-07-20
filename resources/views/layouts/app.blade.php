@@ -27,6 +27,7 @@
     @stack('scripts')
 
     @include('layouts.script')
+    @livewireScripts
 
 </body>
 </html>

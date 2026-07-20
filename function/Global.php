@@ -240,3 +240,44 @@ function cleanText(?string $text): ?string
 
     return trim($text);
 }
+
+/**
+ * Render a single custom field input for content entry forms.
+ */
+function renderFieldInput($fName, $fType, $fValue, $fieldName, $fLabel, $fieldDef = [])
+{
+    $escaped = htmlspecialchars($fieldName, ENT_QUOTES, 'UTF-8');
+    $escapedLabel = htmlspecialchars($fLabel, ENT_QUOTES, 'UTF-8');
+    $escapedValue = htmlspecialchars(is_array($fValue) ? json_encode($fValue) : (string) $fValue, ENT_QUOTES, 'UTF-8');
+
+    $html = '';
+    if (in_array($fType, ['text', 'url', 'email', 'color', 'slug'])) {
+        $inputType = $fType === 'slug' ? 'text' : $fType;
+        $html = '<input type="'.$inputType.'" name="'.$escaped.'" value="'.$escapedValue.'" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="'.$escapedLabel.'" />';
+    } elseif (in_array($fType, ['textarea', 'wysiwyg'])) {
+        $html = '<textarea name="'.$escaped.'" rows="3" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="'.$escapedLabel.'">'.htmlspecialchars((string) $fValue, ENT_QUOTES, 'UTF-8').'</textarea>';
+    } elseif ($fType === 'toggle') {
+        $checked = $fValue ? 'checked' : '';
+        $html = '<label class="relative inline-flex items-center cursor-pointer"><input type="hidden" name="'.$escaped.'" value="0"><input type="checkbox" name="'.$escaped.'" value="1" '.$checked.' class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"><span class="ml-2 text-sm text-gray-600">'.$escapedLabel.'</span></label>';
+    } elseif ($fType === 'image') {
+        $html = '<input type="text" name="'.$escaped.'" value="'.$escapedValue.'" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="https://example.com/image.jpg" />';
+        if ($fValue && !is_array($fValue)) {
+            $html .= '<img src="'.htmlspecialchars((string) $fValue, ENT_QUOTES, 'UTF-8').'" class="mt-2 h-16 w-24 object-cover rounded border" alt="Preview">';
+        }
+    } elseif ($fType === 'select') {
+        $opts = $fieldDef['config']['options'] ?? [];
+        $html = '<select name="'.$escaped.'" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"><option value="">-- Select --</option>';
+        foreach ($opts as $optVal => $optLabel) {
+            $sel = $fValue == $optVal ? 'selected' : '';
+            $html .= '<option value="'.htmlspecialchars($optVal, ENT_QUOTES, 'UTF-8').'" '.$sel.'>'.htmlspecialchars($optLabel, ENT_QUOTES, 'UTF-8').'</option>';
+        }
+        $html .= '</select>';
+    } elseif (in_array($fType, ['number', 'integer', 'float'])) {
+        $html = '<input type="number" name="'.$escaped.'" value="'.$escapedValue.'" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" />';
+    } elseif ($fType === 'assets') {
+        $html = '<input type="text" name="'.$escaped.'" value="'.$escapedValue.'" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="File URLs" />';
+    } else {
+        $html = '<input type="text" name="'.$escaped.'" value="'.$escapedValue.'" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" />';
+    }
+    return $html;
+}

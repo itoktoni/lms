@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+
+ <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="csrf-token" content="HHZQceJLF8XqoZGaWJxxbpsHzRAnDei6CnPS6W3o"/>
+    <meta name="notification-enabled" content="false"/>
+        <meta name="centrifugo-url" content="ws://localhost:8000/connection/websocket"/>
+            <meta name="user-id" content="1"/>
+        <title>WMS Portal</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="preload" as="style" href="https://127.0.0.1:8000/build/assets/app-CMseARsQ.css" /><link rel="modulepreload" as="script" href="https://127.0.0.1:8000/build/assets/app-Bjj1Gh7A.js" /><link rel="modulepreload" as="script" href="https://127.0.0.1:8000/build/assets/notifications-07-mVnwS.js" /><link rel="stylesheet" href="https://127.0.0.1:8000/build/assets/app-CMseARsQ.css" data-navigate-track="reload" /><script type="module" src="https://127.0.0.1:8000/build/assets/app-Bjj1Gh7A.js" data-navigate-track="reload"></script><script type="module" src="https://127.0.0.1:8000/build/assets/notifications-07-mVnwS.js" data-navigate-track="reload"></script>    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Livewire Styles --><style >[wire\:loading][wire\:loading], [wire\:loading\.delay][wire\:loading\.delay], [wire\:loading\.list-item][wire\:loading\.list-item], [wire\:loading\.inline-block][wire\:loading\.inline-block], [wire\:loading\.inline][wire\:loading\.inline], [wire\:loading\.block][wire\:loading\.block], [wire\:loading\.flex][wire\:loading\.flex], [wire\:loading\.table][wire\:loading\.table], [wire\:loading\.grid][wire\:loading\.grid], [wire\:loading\.inline-flex][wire\:loading\.inline-flex] {display: none;}[wire\:loading\.delay\.none][wire\:loading\.delay\.none], [wire\:loading\.delay\.shortest][wire\:loading\.delay\.shortest], [wire\:loading\.delay\.shorter][wire\:loading\.delay\.shorter], [wire\:loading\.delay\.short][wire\:loading\.delay\.short], [wire\:loading\.delay\.default][wire\:loading\.delay\.default], [wire\:loading\.delay\.long][wire\:loading\.delay\.long], [wire\:loading\.delay\.longer][wire\:loading\.delay\.longer], [wire\:loading\.delay\.longest][wire\:loading\.delay\.longest] {display: none;}[wire\:offline][wire\:offline] {display: none;}[wire\:dirty]:not(textarea):not(input):not(select) {display: none;}:root {--livewire-progress-bar-color: #2299dd;}[x-cloak] {display: none !important;}[wire\:cloak] {display: none !important;}dialog#livewire-error::backdrop {background-color: rgba(0, 0, 0, .6);}</style>
+    <script id="browser-logger-active">
+(function() {
+    const ENDPOINT = 'https://127.0.0.1:8000/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+    const captureTypes = ["error","warning","info","log","debug","table"];
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        debug: console.debug,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        const seen = new WeakSet();
+        return JSON.stringify(obj, (key, value) => {
+            if (typeof value === 'object' && value !== null) {
+                if (seen.has(value)) return '[Circular]';
+                seen.add(value);
+            }
+            if (value instanceof Error) {
+                return {
+                    name: value.name,
+                    message: value.message,
+                    stack: value.stack
+                };
+            }
+            return value;
+        });
+    }
+
+    // Normalize log type for consistency (e.g., 'warn' to 'warning')
+    function normalizeType(type) {
+        return type === 'warn' ? 'warning' : type;
+    }
+
+    // Determine if a log type should be captured based on configured levels
+    function shouldCapture(type) {
+        return captureTypes.includes(normalizeType(type));
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                if (!shouldCapture(method)) {
+                    return;
+                }
+
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            if (shouldCapture('error')) {
+                logQueue.push({
+                    type: 'uncaught_error',
+                    timestamp: new Date().toISOString(),
+                    data: [{
+                        message: errorMsg,
+                        filename: url,
+                        lineno: lineNumber,
+                        colno: colNumber,
+                        error: error ? {
+                            name: error.name,
+                            message: error.message,
+                            stack: error.stack
+                        } : null
+                    }],
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            }
+
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: event.reason instanceof Error ? {
+                        name: event.reason.name,
+                        message: event.reason.message,
+                        stack: event.reason.stack
+                    } : event.reason
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+    <script type="text/javascript" class="flasher-js" nonce='16581040d8dd75c68d4bf06717a5d1d5'>
+        (function(window, document) {
+            const merge = (first, second) => {
+                if (Array.isArray(first) && Array.isArray(second)) {
+                    return [...first, ...second.filter(item => !first.includes(item))];
+                }
+
+                if (typeof first === 'object' && typeof second === 'object') {
+                    for (const [key, value] of Object.entries(second)) {
+                        first[key] = key in first ? { ...first[key], ...value } : value;
+                    }
+                    return first;
+                }
+
+                return undefined;
+            };
+
+            const mergeOptions = (...options) => {
+                const result = {};
+
+                options.forEach(option => {
+                    Object.entries(option).forEach(([key, value]) => {
+                        result[key] = key in result ? merge(result[key], value) : value;
+                    });
+                });
+
+                return result;
+            };
+
+            const renderCallback = (options) => {
+                if(!window.flasher) {
+                    throw new Error('Flasher is not loaded');
+                }
+
+                window.flasher.render(options);
+            };
+
+            const render = (options) => {
+                if (options instanceof Event) {
+                    options = options.detail;
+                }
+
+                if (['interactive', 'complete'].includes(document.readyState)) {
+                    renderCallback(options);
+                } else {
+                    document.addEventListener('DOMContentLoaded', () => renderCallback(options));
+                }
+            };
+
+            const addScriptAndRender = (options) => {
+                const mainScript = "\/vendor\/flasher\/flasher.min.js?id=aa16aaa1cf4481da81e2392eed0a5804";
+
+                if (window.flasher || !mainScript || document.querySelector('script[src="' + mainScript + '"]')) {
+                    render(options);
+                } else {
+                    const tag = document.createElement('script');
+                    tag.src = mainScript;
+                    tag.type = 'text/javascript';
+                    tag.setAttribute('nonce', "16581040d8dd75c68d4bf06717a5d1d5");
+                    tag.onload = () => render(options);
+
+                    document.head.appendChild(tag);
+                }
+            };
+
+            const addRenderListener = () => {
+                if (1 === document.querySelectorAll('script.flasher-js').length) {
+                    document.addEventListener('flasher:render', render);
+                    document.addEventListener('turbo:before-cache', () => {
+                        document.querySelectorAll('.fl-wrapper').forEach(el => el.remove());
+                    });
+                }
+
+                    document.addEventListener('livewire:navigating', () => {
+        document.querySelectorAll('.fl-wrapper').forEach(el => el.remove());
+    });
+            };
+
+            const options = [];
+            options.push({"envelopes":[],"scripts":[],"styles":[],"options":[],"context":{"envelopes_only":false,"csp_script_nonce":"16581040d8dd75c68d4bf06717a5d1d5","csp_style_nonce":"167036a005671d87d58c422a8f7447d5"}});
+            /** {--FLASHER_REPLACE_ME--} **/
+            addScriptAndRender(mergeOptions(...options));
+            addRenderListener();
+        })(window, document);
+    </script><script type="text/javascript" class="flasher-theme-livewire-js">
+    (function() {
+        window.addEventListener('flasher:theme:click', function(event) {
+            if (typeof Livewire === 'undefined') {
+                return;
+            }
+
+            const { detail } = event;
+            const { envelope } = detail;
+            const context = envelope.context || {};
+
+            if (!context.livewire?.id) {
+                return;
+            }
+
+            const { livewire: { id: componentId } } = context;
+            const component = Livewire.all().find(c => c.id === componentId);
+
+            if (!component) {
+                return;
+            }
+
+            Livewire.dispatchTo(component.name, 'theme:click', { payload: detail });
+
+            // Also dispatch theme-specific event
+            const plugin = envelope.metadata?.plugin || '';
+            let themeName = plugin;
+            if (plugin.startsWith('theme.')) {
+                themeName = plugin.replace('theme.', '');
+            }
+            if (themeName) {
+                Livewire.dispatchTo(component.name, 'theme:' + themeName + ':click', { payload: detail });
+            }
+        }, false);
+    })();
+</script>
+</head>
+
+<body class="text-on-surface bg-surface antialiased font-body-sm" x-data="warehouseApp()">
+
+    
+    <div class="fixed inset-0 bg-black/40 z-40 md:hidden transition-opacity duration-200" :class="drawerOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'" @click="drawerOpen = false"></div>
+
+    <header class="fixed top-0 w-full z-50 bg-surface-container-lowest shadow-sm border-b border-outline-variant flex items-center justify-between px-4 md:px-8 h-16">
+    <div class="flex items-center gap-4">
+        <button class="md:hidden p-2 hover:bg-surface-container rounded-full transition-colors" @click="drawerOpen = !drawerOpen">
+            <span class="material-symbols-outlined text-[22px] text-on-surface-variant">menu</span>
+        </button>
+        <button class="hidden md:block p-2 hover:bg-surface-container rounded-full transition-colors" @click="sidebarOpen = !sidebarOpen">
+            <span class="material-symbols-outlined text-[22px] text-on-surface-variant">menu</span>
+        </button>
+        <a href="https://127.0.0.1:8000/dashboard" class="font-headline-md text-headline-md font-bold text-primary">
+            WMS Portal
+        </a>
+    </div>
+
+    <div class="flex items-center gap-2">
+        
+        <div class="relative" x-data="{ open: false }" @click.away="open = false">
+            <button class="relative p-2 hover:bg-surface-container rounded-full transition-colors text-on-surface-variant" @click="open = !open">
+                <span class="material-symbols-outlined text-[22px]">notifications</span>
+                <span class="absolute top-1 right-1 w-4 h-4 bg-error text-on-error text-[10px] font-bold rounded-full flex items-center justify-center" x-show="unreadCount > 0" x-text="unreadCount"></span>
+            </button>
+
+            <div x-show="open" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 transform -translate-y-2" x-transition:enter-end="opacity-100 transform translate-y-0" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform -translate-y-2" class="absolute right-0 top-full mt-2 w-80 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg overflow-hidden z-50">
+                <div class="flex items-center justify-between px-4 py-3 border-b border-outline-variant">
+                    <span class="font-headline-md text-headline-md text-on-surface">Notifications</span>
+                    <button class="font-label-caps text-label-caps text-primary hover:underline" x-show="unreadCount > 0" @click="markAllRead()">Mark all read</button>
+                </div>
+                <div class="max-h-80 overflow-y-auto">
+                    <template x-if="notifications.length === 0">
+                        <div class="px-4 py-8 text-center">
+                            <span class="material-symbols-outlined text-3xl text-on-surface-variant/40">notifications_off</span>
+                            <p class="font-label-caps text-label-caps text-on-surface-variant mt-2">No notifications</p>
+                        </div>
+                    </template>
+                    <template x-for="notif in notifications" :key="notif.id">
+                        <div class="flex items-start gap-3 px-4 py-3 hover:bg-surface-container-low transition-colors border-b border-outline-variant/30 cursor-pointer" :class="{ 'bg-primary-fixed/10': !notif.read }" @click="markRead(notif)">
+                            <span class="mt-0.5 shrink-0" :style="'color:' + (notif.iconColor || '#176c33')" x-text="notif.icon || 'ℹ️'"></span>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-body-sm text-body-sm text-on-surface" :class="{ 'font-semibold': !notif.read }" x-text="notif.title"></p>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2" x-text="notif.body" x-show="notif.body"></p>
+                                <p class="font-label-caps text-label-caps text-on-surface-variant mt-0.5" x-text="notif.time"></p>
+                            </div>
+                            <div x-show="!notif.read" class="w-2 h-2 bg-primary rounded-full shrink-0 mt-2"></div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="relative" x-data="{ open: false }" @click.away="open = false">
+            <button class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center overflow-hidden border border-outline-variant hover:ring-2 hover:ring-primary/20 transition-all" @click="open = !open">
+                <span class="material-symbols-outlined text-[18px] text-on-secondary-container">person</span>
+            </button>
+
+            <div x-show="open" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 transform -translate-y-2" x-transition:enter-end="opacity-100 transform translate-y-0" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform -translate-y-2" class="absolute right-0 top-full mt-2 w-64 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg overflow-hidden z-50">
+                <div class="px-4 py-3 border-b border-outline-variant">
+                    <p class="font-body-sm font-semibold text-on-surface">Admin User</p>
+                    <p class="font-label-caps text-label-caps text-on-surface-variant">admin@test.com</p>
+                </div>
+                <div class="py-1">
+                    <a href="https://127.0.0.1:8000/settings/profile" class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container-low transition-colors text-on-surface-variant hover:text-on-surface">
+                        <span class="material-symbols-outlined text-xl">person</span>
+                        <span class="font-body-sm text-body-sm">My Profile</span>
+                    </a>
+                    <a href="https://127.0.0.1:8000/settings/env" class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container-low transition-colors text-on-surface-variant hover:text-on-surface">
+                        <span class="material-symbols-outlined text-xl">settings</span>
+                        <span class="font-body-sm text-body-sm">Settings</span>
+                    </a>
+                    <a href="#" class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container-low transition-colors text-on-surface-variant hover:text-on-surface">
+                        <span class="material-symbols-outlined text-xl">help</span>
+                        <span class="font-body-sm text-body-sm">Help & Support</span>
+                    </a>
+                </div>
+                <div class="border-t border-outline-variant py-1">
+                    <form method="POST" action="https://127.0.0.1:8000/logout">
+                        <input type="hidden" name="_token" value="HHZQceJLF8XqoZGaWJxxbpsHzRAnDei6CnPS6W3o" autocomplete="off">                        <button type="submit" class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-error-container/30 transition-colors text-error">
+                            <span class="material-symbols-outlined text-xl">logout</span>
+                            <span class="font-body-sm text-body-sm font-semibold">Sign Out</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+    <div class="fixed top-0 left-0 h-full w-72 bg-surface-container-lowest z-50 md:hidden shadow-2xl flex flex-col transition-transform duration-300" :class="drawerOpen ? 'translate-x-0' : '-translate-x-full'">
+    <div class="flex items-center justify-between px-5 h-16 border-b border-outline-variant">
+        <h2 class="font-headline-md text-headline-md font-bold text-primary">WMS Portal</h2>
+        <button class="p-2 hover:bg-surface-container rounded-full transition-colors" @click="drawerOpen = false">
+            <span class="text-on-surface-variant">✕</span>
+        </button>
+    </div>
+    <nav class="flex-1 py-4 px-3 pb-24 space-y-1 overflow-y-auto">
+        <a
+            href="https://127.0.0.1:8000/dashboard"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant">dashboard</span>
+            <span class="font-body-sm">Dashboard</span>
+        </a>
+                <div class="px-4 pt-4 pb-1 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">Management</div>
+                        <a
+            href="https://127.0.0.1:8000/user/table"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant">manage_accounts</span>
+            <span class="font-body-sm">Users</span>
+        </a>
+                <div class="px-4 pt-4 pb-1 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">CMS</div>
+                        <a
+            href="https://127.0.0.1:8000/cms/content-type/table"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant">article</span>
+            <span class="font-body-sm">Types</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/custom-field/table"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant">text_fields</span>
+            <span class="font-body-sm">Custom Fields</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/field-group/table"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant">view_module</span>
+            <span class="font-body-sm">Sections</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/content-entry/table"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-primary text-on-primary font-semibold"
+        >
+            <span class="material-symbols-outlined text-on-primary">edit_note</span>
+            <span class="font-body-sm">Content</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/category/table"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant">category</span>
+            <span class="font-body-sm">Categories</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/tag/table"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant">label</span>
+            <span class="font-body-sm">Tags</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/menu/table"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant">menu</span>
+            <span class="font-body-sm">Menus</span>
+        </a>
+                <div class="px-4 pt-4 pb-1 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">Settings</div>
+                        <a
+            href="https://127.0.0.1:8000/settings/profile"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant">person</span>
+            <span class="font-body-sm">My Profile</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/settings/env"
+             @click="drawerOpen = false"             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all  bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant">settings</span>
+            <span class="font-body-sm">Environment</span>
+        </a>
+        </nav>
+</div>
+    <aside class="hidden md:flex flex-col fixed top-16 left-0 h-[calc(100vh-4rem)] w-72 z-40 transition-transform duration-300 px-3 pt-4 border-r border-outline-variant/50 shadow-sm" :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+    <nav class="flex-1 space-y-2 overflow-y-auto pb-4 sidebar-scroll ">
+        <a
+            href="https://127.0.0.1:8000/dashboard"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface">dashboard</span>
+            <span class="font-body-sm">Dashboard</span>
+        </a>
+                <div class="px-4 pt-4 pb-1 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">Management</div>
+                        <a
+            href="https://127.0.0.1:8000/user/table"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface">manage_accounts</span>
+            <span class="font-body-sm">Users</span>
+        </a>
+                <div class="px-4 pt-4 pb-1 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">CMS</div>
+                        <a
+            href="https://127.0.0.1:8000/cms/content-type/table"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface">article</span>
+            <span class="font-body-sm">Types</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/custom-field/table"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface">text_fields</span>
+            <span class="font-body-sm">Custom Fields</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/field-group/table"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface">view_module</span>
+            <span class="font-body-sm">Sections</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/content-entry/table"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-primary text-on-primary font-semibold"
+        >
+            <span class="material-symbols-outlined text-on-primary">edit_note</span>
+            <span class="font-body-sm">Content</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/category/table"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface">category</span>
+            <span class="font-body-sm">Categories</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/tag/table"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface">label</span>
+            <span class="font-body-sm">Tags</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/cms/menu/table"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface">menu</span>
+            <span class="font-body-sm">Menus</span>
+        </a>
+                <div class="px-4 pt-4 pb-1 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">Settings</div>
+                        <a
+            href="https://127.0.0.1:8000/settings/profile"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface">person</span>
+            <span class="font-body-sm">My Profile</span>
+        </a>
+                    <a
+            href="https://127.0.0.1:8000/settings/env"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all group bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        >
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface">settings</span>
+            <span class="font-body-sm">Environment</span>
+        </a>
+        </nav>
+</aside>
+    
+    <main class="pt-20 pb-32 md:pb-24 px-4 md:px-6" :class="sidebarOpen ? 'md:ml-72' : 'md:ml-0'">
+        <div class="max-w-full md:max-w-[calc(100vw-18rem)] mx-auto">
+            <nav class="font-body-sm text-on-surface-variant mb-6 flex items-center gap-2" aria-label="Breadcrumb">
+                        <a href="https://127.0.0.1:8000/cms/content-entry/table" class="cursor-pointer hover:text-primary transition-colors">Content-entry</a>
+            <span class="material-symbols-outlined text-sm">chevron_right</span>
+                                <span class="font-medium text-primary">Create</span>
+            </nav>
+
+    <form class="mt-4 lg:mt-0" action="https://127.0.0.1:8000/cms/content-entry/create" method="POST" >
+    <input type="hidden" name="_token" value="HHZQceJLF8XqoZGaWJxxbpsHzRAnDei6CnPS6W3o" autocomplete="off">        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 form-card">
+        <h3 class="font-headline-md text-headline-md text-on-surface pb-4 mb-4 border-b border-outline-variant flex items-center gap-2">
+                Content
+    </h3>
+        <div class="grid grid-cols-12 gap-5">
+        <div class="col-span-12 md:col-span-6">
+    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Type</label>
+    <div class="relative">
+        <select name="content_type_id"  id="select-content_type_id" class="w-full h-12 pl-4 pr-10 bg-white border border-outline-variant rounded-lg font-body-sm appearance-none cursor-pointer focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all " >
+                        <option value="">-- Silahkan Pilih --</option>
+                                    <option value="1"   >User</option>
+                        <option value="2"   >Page</option>
+                    </select>
+                <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-xl">expand_more</span>
+            </div>
+        </div>
+                <div class="col-span-12 md:col-span-6">
+    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Title</label>
+    <input type="text" name="title" value="" class="w-full h-12 px-4 bg-white border border-outline-variant rounded-lg focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-body-sm" placeholder="Title" >
+        </div>
+                <div class="col-span-12 md:col-span-6">
+    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Slug</label>
+    <input type="text" name="slug" value="" class="w-full h-12 px-4 bg-white border border-outline-variant rounded-lg focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-body-sm" placeholder="Slug" >
+        </div>
+                <div class="col-span-12 md:col-span-6">
+    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Status</label>
+    <div class="relative">
+        <select name="status"  id="select-status" class="w-full h-12 pl-4 pr-10 bg-white border border-outline-variant rounded-lg font-body-sm appearance-none cursor-pointer focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all " >
+                        <option value="">-- Silahkan Pilih --</option>
+                                    <option value="draft"   >Draft</option>
+                        <option value="published"   >Published</option>
+                        <option value="archived"   >Archived</option>
+                    </select>
+                <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-xl">expand_more</span>
+            </div>
+        </div>
+                <div class="col-span-12 md:col-span-12">
+    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Excerpt</label>
+    <input type="textarea" name="excerpt" value="" class="w-full h-12 px-4 bg-white border border-outline-variant rounded-lg focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-body-sm" placeholder="Excerpt" >
+        </div>
+                <div class="col-span-12 md:col-span-12">
+    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Content</label>
+    <input type="textarea" name="content" value="" class="w-full h-12 px-4 bg-white border border-outline-variant rounded-lg focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-body-sm" placeholder="Content" >
+        </div>
+                <div class="col-span-12 md:col-span-6">
+    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Image</label>
+    <input type="text" name="featured_image" value="" class="w-full h-12 px-4 bg-white border border-outline-variant rounded-lg focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-body-sm" placeholder="Image" >
+        </div>
+                <div class="col-span-12 md:col-span-6">
+    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Order</label>
+    <input type="number" name="menu_order" value="" class="w-full h-12 px-4 bg-white border border-outline-variant rounded-lg focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-body-sm" placeholder="Order" >
+        </div>
+                <div class="col-span-12 md:col-span-6">
+    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">At</label>
+    <input type="datetime-local" name="published_at" value="" class="w-full h-12 px-4 bg-white border border-outline-variant rounded-lg focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-body-sm" placeholder="At" >
+        </div>
+    </div>
+</div>
+
+        
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 form-card mt-6">
+            <h3 class="font-headline-md text-headline-md text-on-surface pb-4 mb-4 border-b border-outline-variant flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-xl">layers</span>
+                Sections
+            </h3>
+
+                            
+                <div id="active-sections" class="space-y-4">
+                                    </div>
+
+                
+                <div id="active-group-ids">
+                                    </div>
+
+                
+                <div class="mt-4">
+                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">Available Sections</p>
+                    <div class="flex flex-wrap gap-2">
+                                                    <button type="button"
+                                data-group-id="2"
+                                data-group-name="Slider"
+                                onclick="addGroupSection(this)"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50 transition-colors text-left group shadow-sm">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600 text-xs">
+                                    <i class="fas fa-plus"></i>
+                                </span>
+                                <span class="text-sm font-medium text-gray-800 group-hover:text-blue-600 transition-colors">Slider</span>
+                            </button>
+                                                    <button type="button"
+                                data-group-id="3"
+                                data-group-name="Content"
+                                onclick="addGroupSection(this)"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50 transition-colors text-left group shadow-sm">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600 text-xs">
+                                    <i class="fas fa-plus"></i>
+                                </span>
+                                <span class="text-sm font-medium text-gray-800 group-hover:text-blue-600 transition-colors">Content</span>
+                            </button>
+                                                    <button type="button"
+                                data-group-id="4"
+                                data-group-name="Footer"
+                                onclick="addGroupSection(this)"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50 transition-colors text-left group shadow-sm">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600 text-xs">
+                                    <i class="fas fa-plus"></i>
+                                </span>
+                                <span class="text-sm font-medium text-gray-800 group-hover:text-blue-600 transition-colors">Footer</span>
+                            </button>
+                                            </div>
+                </div>
+
+                                <div id="empty-sections-state" class="text-center py-12 text-gray-400">
+                    <i class="fas fa-layer-group text-4xl mb-3 block opacity-30"></i>
+                    <p class="text-sm font-medium">No sections yet</p>
+                    <p class="text-xs mt-1">Choose a section above to start building this content</p>
+                </div>
+                                    </div>
+
+        
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 form-card">
+        <h3 class="font-headline-md text-headline-md text-on-surface pb-4 mb-4 border-b border-outline-variant flex items-center gap-2">
+                Categories
+    </h3>
+        <div class="grid grid-cols-12 gap-5">
+        <label class="inline-flex items-center mr-4 mb-2">
+                <input type="checkbox" name="category_ids[]" value="1"  class="rounded border-gray-300 text-blue-600">
+                <span class="ml-2 text-sm">Technology</span>
+            </label>
+    </div>
+</div>
+
+        
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 form-card">
+        <h3 class="font-headline-md text-headline-md text-on-surface pb-4 mb-4 border-b border-outline-variant flex items-center gap-2">
+                Tags
+    </h3>
+        <div class="grid grid-cols-12 gap-5">
+        <div class="flex flex-wrap gap-2">
+                                <label class="inline-flex items-center">
+                    <input type="checkbox" name="tag_ids[]" value="1"  class="rounded border-gray-300 text-blue-600">
+                    <span class="ml-2 text-sm">Tech</span>
+                </label>
+                            </div>
+    </div>
+</div>
+
+        <style>
+    @media (min-width: 768px) { .action-bar { bottom: 0 !important; } }
+</style>
+<div class="action-bar fixed left-0 right-0 lg:left-72 bg-surface-container-lowest border-t border-outline-variant shadow-[0_-4px_12px_rgba(0,0,0,0.08)] px-4 md:px-6 py-3 z-[45]" style="bottom: 4rem">
+    <div class="flex items-center justify-between max-w-full mx-auto gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
+            
+        </div>
+        <div class="flex items-center gap-2 md:gap-3 flex-wrap">
+                                                        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg font-body-sm font-semibold transition-all active:scale-95 h-10 px-5 text-sm bg-primary text-on-primary hover:bg-primary/90 shadow-sm">
+    <span class="material-symbols-outlined text-xl">save</span>    Save
+</button>
+                                                                <a href="http://127.0.0.1:8000/cms/content-entry/create" class="inline-flex items-center justify-center gap-2 h-10 px-4 md:px-5 text-sm font-semibold rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-all">
+                Cancel
+            </a>
+        </div>
+    </div>
+</div>
+</form>
+
+    <style>
+        .section-item.collapsed .section-fields { display: none; }
+        .section-item.collapsed .section-handle .fa-chevron-up { transform: rotate(180deg); }
+    </style>
+
+    <script>
+        // Reload form when content type changes
+        document.addEventListener('DOMContentLoaded', function() {
+            var contentTypeSelect = document.querySelector('select[name="content_type_id"]');
+            if (contentTypeSelect) {
+                contentTypeSelect.addEventListener('change', function() {
+                    var url = new URL(window.location.href);
+                    url.searchParams.set('content_type_id', this.value);
+                    window.location.href = url.toString();
+                });
+            }
+
+            // Close menus when clicking outside
+            document.addEventListener('click', function(e) {
+                document.querySelectorAll('[id^="add-menu-"]').forEach(function(menu) {
+                    var wrapper = menu.closest('[id^="add-section-wrapper-"]');
+                    if (wrapper && !wrapper.contains(e.target)) {
+                        menu.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // Toggle add section dropdown menu
+        function toggleAddMenu(fieldName) {
+            var menu = document.getElementById('add-menu-' + fieldName);
+            if (menu) {
+                menu.classList.toggle('hidden');
+            }
+        }
+
+        // Add a field group section by reloading the page with the new group
+        function addGroupSection(btn) {
+            var groupId = btn.dataset.groupId;
+
+            // Check if already active
+            var existing = document.querySelector('.section-card[data-group-id="' + groupId + '"]');
+            if (existing) {
+                existing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            // Reload with query param so the server renders the section fields
+            var url = new URL(window.location.href);
+            url.searchParams.append('add_field_group', groupId);
+            window.location.href = url.toString();
+        }
+
+        // Remove a field group section
+        function removeGroupSection(btn) {
+            var card = btn.closest('.section-card');
+            if (!card) return;
+
+            var groupId = card.dataset.groupId;
+
+            // Remove hidden input
+            var hiddenInput = document.querySelector('#active-group-ids input[data-group-id="' + groupId + '"]');
+            if (hiddenInput) {
+                hiddenInput.remove();
+            }
+
+            card.style.opacity = '0.5';
+            setTimeout(function() {
+                card.remove();
+                var container = document.getElementById('active-sections');
+                if (container.children.length === 0) {
+                    var emptyState = document.getElementById('empty-sections-state');
+                    if (emptyState) {
+                        emptyState.classList.remove('hidden');
+                    }
+                }
+            }, 200);
+        }
+
+        // Toggle section collapse/expand
+        function toggleSection(btn) {
+            var section = btn.closest('.section-item');
+            if (section) {
+                section.classList.toggle('collapsed');
+            }
+        }
+
+        // Remove section
+        function removeSection(btn) {
+            var section = btn.closest('.section-item');
+            if (section) {
+                section.style.opacity = '0.5';
+                section.style.transition = 'opacity 0.2s';
+                setTimeout(function() {
+                    section.remove();
+                    checkEmptyStates();
+                }, 200);
+            }
+        }
+
+        // Check empty states
+        function checkEmptyStates() {
+            document.querySelectorAll('.container-builder').forEach(function(container) {
+                var list = container.querySelector('.sections-list');
+                var emptyState = container.querySelector('[id^="empty-state-"]');
+                if (list && emptyState) {
+                    if (list.children.length === 0) {
+                        emptyState.classList.remove('hidden');
+                    } else {
+                        emptyState.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        // Store for subFields data (avoids JSON in HTML attributes)
+        const subFieldsStore = {};
+
+        // Section index tracker
+        const sectionIndexes = {};
+
+        function initSectionIndex(fieldName) {
+            if (!(fieldName in sectionIndexes)) {
+                sectionIndexes[fieldName] = document.querySelectorAll('#container-' + fieldName + ' .section-item').length;
+            }
+            return sectionIndexes[fieldName]++;
+        }
+
+        // Layout icon/color maps
+        const layoutIcons = {"hero":"fa-image","slider":"fa-images","cta":"fa-bullhorn","image_left_right":"fa-columns","text_block":"fa-align-left","gallery":"fa-photo-film","faq":"fa-circle-question","pricing":"fa-tags","footer":"fa-shoe-prints"};
+        const layoutColors = {"hero":"bg-purple-100 text-purple-700 border-purple-200","slider":"bg-blue-100 text-blue-700 border-blue-200","cta":"bg-green-100 text-green-700 border-green-200","image_left_right":"bg-orange-100 text-orange-700 border-orange-200","text_block":"bg-gray-100 text-gray-700 border-gray-200","gallery":"bg-pink-100 text-pink-700 border-pink-200","faq":"bg-yellow-100 text-yellow-700 border-yellow-200","pricing":"bg-indigo-100 text-indigo-700 border-indigo-200","footer":"bg-slate-100 text-slate-700 border-slate-200"};
+
+        // Escape HTML
+        function escHtml(str) {
+            var div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function handleAddSection(btn) {
+            var fieldName = btn.dataset.container;
+            var layoutName = btn.dataset.layout;
+            var layoutLabel = btn.dataset.label;
+            var fields = JSON.parse(btn.dataset.fields || '[]');
+            addSection(fieldName, layoutName, layoutLabel, fields);
+            toggleAddMenu(fieldName);
+        }
+
+        function handleAddRepeaterItem(btn) {
+            var repeaterId = btn.dataset.repeater;
+            var containerField = btn.dataset.container;
+            var secIdx = parseInt(btn.dataset.secIdx);
+            var fName = btn.dataset.fname;
+            // Store subFields from PHP data attribute for future use
+            if (!subFieldsStore[repeaterId] && btn.dataset.subfields) {
+                subFieldsStore[repeaterId] = JSON.parse(btn.dataset.subfields || '[]');
+            }
+            addRepeaterItem(repeaterId, containerField, secIdx, fName);
+        }
+
+        function addSection(fieldName, layoutName, layoutLabel, fields) {
+            const idx = initSectionIndex(fieldName);
+            const list = document.querySelector('#container-' + fieldName + ' .sections-list');
+
+            var emptyState = document.getElementById('empty-state-' + fieldName);
+            if (emptyState) emptyState.classList.add('hidden');
+
+            const icon = layoutIcons[layoutName] || 'fa-puzzle-piece';
+            const colorClass = layoutColors[layoutName] || 'bg-gray-100 text-gray-700 border-gray-200';
+
+            // Build fields HTML
+            let fieldsHtml = '';
+            if (fields && fields.length > 0) {
+                fields.forEach(function(f) {
+                    const fName = f.name;
+                    const fType = f.type || 'text';
+                    const fLabel = f.label || fName;
+
+                    // Check if this is a repeater (container with mode multiple)
+                    if (fType === 'container' && f.mode === 'multiple') {
+                        const repeaterId = fieldName + '_' + idx + '_' + fName;
+                        const subFields = f.fields || [];
+                        fieldsHtml += buildRepeaterHtml(repeaterId, fieldName, idx, fName, fLabel, subFields, []);
+                    } else {
+                        const inputName = 'meta[' + fieldName + '][' + idx + '][' + fName + ']';
+                        fieldsHtml += '<div>' + buildFieldHtml(fName, fType, fLabel, inputName, '', f) + '</div>';
+                    }
+                });
+            }
+
+            const html = '<div class="section-item border border-gray-200 rounded-lg bg-white shadow-sm" data-index="' + idx + '">'
+                + '<div class="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-t-lg cursor-move section-handle select-none">'
+                + '<div class="flex items-center gap-3">'
+                + '<i class="fas fa-grip-vertical text-gray-300"></i>'
+                + '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border ' + colorClass + '">'
+                + '<i class="fas ' + icon + ' text-[10px]"></i> ' + escHtml(layoutLabel)
+                + '</span>'
+                + '</div>'
+                + '<div class="flex items-center gap-1">'
+                + '<button type="button" onclick="toggleSection(this)" class="p-1.5 text-gray-400 hover:text-gray-600 rounded hover:bg-gray-200 transition-colors" title="Collapse/Expand">'
+                + '<i class="fas fa-chevron-up text-xs transition-transform"></i>'
+                + '</button>'
+                + '<button type="button" onclick="removeSection(this)" class="p-1.5 text-gray-400 hover:text-red-600 rounded hover:bg-red-50 transition-colors" title="Remove Section">'
+                + '<i class="fas fa-trash-can text-xs"></i>'
+                + '</button>'
+                + '</div>'
+                + '</div>'
+                + '<input type="hidden" name="meta[' + fieldName + '][' + idx + '][_layout]" value="' + escHtml(layoutName) + '" />'
+                + '<div class="section-fields px-4 py-4 space-y-3 border-t border-gray-100">'
+                + fieldsHtml
+                + '</div>'
+                + '</div>';
+
+            list.insertAdjacentHTML('beforeend', html);
+
+            var newItem = list.lastElementChild;
+            if (newItem) {
+                newItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Build a single field HTML
+        function buildFieldHtml(fName, fType, fLabel, inputName, value, fieldDef) {
+            value = value || '';
+            let inputHtml = '';
+            const esc = escHtml;
+            const lbl = esc(fLabel);
+            const nm = esc(inputName);
+
+            if (['text', 'url', 'email', 'color', 'slug'].includes(fType)) {
+                inputHtml = '<input type="' + (fType === 'slug' ? 'text' : fType) + '" name="' + nm + '" value="' + esc(value) + '" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="' + lbl + '" />';
+            } else if (['textarea', 'wysiwyg'].includes(fType)) {
+                inputHtml = '<textarea name="' + nm + '" rows="3" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="' + lbl + '">' + esc(value) + '</textarea>';
+            } else if (fType === 'toggle') {
+                inputHtml = '<label class="relative inline-flex items-center cursor-pointer"><input type="hidden" name="' + nm + '" value="0"><input type="checkbox" name="' + nm + '" value="1" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"><span class="ml-2 text-sm text-gray-600">' + lbl + '</span></label>';
+            } else if (fType === 'image') {
+                inputHtml = '<input type="text" name="' + nm + '" value="' + esc(value) + '" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="https://example.com/image.jpg" />';
+            } else if (fType === 'select') {
+                const opts = fieldDef && fieldDef.config && fieldDef.config.options ? fieldDef.config.options : {};
+                let optHtml = '<option value="">-- Select --</option>';
+                for (const [v, l] of Object.entries(opts)) {
+                    optHtml += '<option value="' + esc(v) + '">' + esc(l) + '</option>';
+                }
+                inputHtml = '<select name="' + nm + '" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">' + optHtml + '</select>';
+            } else if (['number', 'integer', 'float'].includes(fType)) {
+                inputHtml = '<input type="number" name="' + nm + '" value="' + esc(value) + '" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" />';
+            } else if (fType === 'assets') {
+                inputHtml = '<input type="text" name="' + nm + '" value="' + esc(value) + '" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="File URLs" />';
+            } else {
+                inputHtml = '<input type="text" name="' + nm + '" value="' + esc(value) + '" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" />';
+            }
+
+            if (fType === 'toggle') {
+                return inputHtml;
+            }
+            return '<label class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">' + lbl + '</label>' + inputHtml;
+        }
+
+        // Build repeater HTML
+        function buildRepeaterHtml(repeaterId, containerField, secIdx, fName, fLabel, subFields, items) {
+            const esc = escHtml;
+            // Store subFields in JS object (not in HTML attribute)
+            subFieldsStore[repeaterId] = subFields;
+
+            let html = '<div class="repeater-wrapper border border-gray-200 rounded-lg bg-gray-50 p-3" id="repeater-' + esc(repeaterId) + '">';
+            html += '<div class="flex items-center mb-3">';
+            html += '<label class="text-xs font-semibold text-gray-600 uppercase tracking-wider"><i class="fas fa-list mr-1"></i> ' + esc(fLabel) + '</label>';
+            html += '</div>';
+            html += '<div class="repeater-items space-y-2" id="repeater-items-' + esc(repeaterId) + '">';
+
+            items.forEach(function(item, itemIdx) {
+                html += buildRepeaterItemHtml(repeaterId, containerField, secIdx, fName, subFields, itemIdx, item);
+            });
+
+            html += '</div>';
+
+            if (items.length === 0) {
+                html += '<div class="repeater-empty text-center py-4 text-gray-400 text-xs" id="repeater-empty-' + esc(repeaterId) + '"><i class="fas fa-inbox mb-1 block text-lg opacity-30"></i>No items yet. Click "Add" below.</div>';
+            }
+
+            html += '<div class="mt-3 text-right">';
+            html += '<button type="button" onclick="addRepeaterItem(\'' + esc(repeaterId) + '\', \'' + esc(containerField) + '\', ' + secIdx + ', \'' + esc(fName) + '\')" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100 transition-colors border border-blue-200"><i class="fas fa-plus text-[10px]"></i> Add ' + esc(fLabel.replace(/s$/, '')) + '</button>';
+            html += '</div>';
+
+            html += '</div>';
+            return html;
+        }
+
+        // Build a single repeater item
+        function buildRepeaterItemHtml(repeaterId, containerField, secIdx, fName, subFields, itemIdx, item) {
+            const esc = escHtml;
+            let html = '<div class="repeater-item bg-white border border-gray-200 rounded-md p-3 space-y-3" data-index="' + itemIdx + '">';
+            html += '<div class="flex items-center justify-between"><span class="text-xs text-gray-400 font-medium">#' + (itemIdx + 1) + '</span>';
+            html += '<button type="button" onclick="this.closest(\'.repeater-item\').remove()" class="text-gray-300 hover:text-red-500 transition-colors"><i class="fas fa-times text-xs"></i></button></div>';
+
+            subFields.forEach(function(sf) {
+                const sfName = sf.name;
+                const sfType = sf.type || 'text';
+                const sfLabel = sf.label || sfName;
+                const sfValue = item[sfName] || sf.default_value || '';
+                const sfFieldName = 'meta[' + containerField + '][' + secIdx + '][' + fName + '][' + itemIdx + '][' + sfName + ']';
+                html += '<div>' + buildFieldHtml(sfName, sfType, sfLabel, sfFieldName, sfValue, sf) + '</div>';
+            });
+
+            html += '</div>';
+            return html;
+        }
+
+        // Track repeater item indexes
+        function getRepeaterItemCount(repeaterId) {
+            var container = document.getElementById('repeater-items-' + repeaterId);
+            return container ? container.children.length : 0;
+        }
+
+        // Add a repeater item
+        function addRepeaterItem(repeaterId, containerField, secIdx, fName) {
+            var subFields = subFieldsStore[repeaterId] || [];
+            var container = document.getElementById('repeater-items-' + repeaterId);
+            var emptyState = document.getElementById('repeater-empty-' + repeaterId);
+            if (emptyState) emptyState.remove();
+
+            var itemIdx = getRepeaterItemCount(repeaterId);
+            var html = buildRepeaterItemHtml(repeaterId, containerField, secIdx, fName, subFields, itemIdx, {});
+            container.insertAdjacentHTML('beforeend', html);
+
+            // Scroll to new item
+            var newItem = container.lastElementChild;
+            if (newItem) {
+                newItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // Add a repeater item for server-rendered multiple containers (clones last item or empty template)
+        function addRepeaterItemFromServer(fieldName) {
+            var container = document.getElementById('repeater-items-' + fieldName);
+            var emptyState = document.getElementById('repeater-empty-' + fieldName);
+            if (!container) return;
+
+            if (emptyState) emptyState.classList.add('hidden');
+
+            var lastItem = container.lastElementChild;
+            var newItem;
+            if (lastItem) {
+                newItem = lastItem.cloneNode(true);
+                // Update all name attributes with new index
+                var itemIdx = container.children.length;
+                newItem.querySelectorAll('[name]').forEach(function(input) {
+                    input.name = input.name.replace(/\[(\d+)\]/, function(match, p1) {
+                        return '[' + itemIdx + ']';
+                    });
+                    input.value = input.type === 'checkbox' || input.type === 'radio' ? input.checked : '';
+                    if (input.tagName === 'TEXTAREA') input.value = '';
+                });
+                newItem.querySelectorAll('[data-index]').forEach(function(el) {
+                    el.dataset.index = itemIdx;
+                });
+                newItem.querySelectorAll('.text-xs.text-gray-400.font-medium').forEach(function(el) {
+                    el.textContent = '#' + (itemIdx + 1);
+                });
+            } else {
+                // Fallback: reload page to add an empty item
+                var url = new URL(window.location.href);
+                url.searchParams.append('add_repeater_item[' + fieldName + ']', '1');
+                window.location.href = url.toString();
+                return;
+            }
+
+            container.appendChild(newItem);
+            newItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+        </div>
+    </main>
+
+    
+    <nav class="md:hidden fixed bottom-0 left-0 w-full h-16 bg-surface-container-lowest border-t border-outline-variant z-50 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+    <div class="flex items-center justify-around h-full px-2">
+                    
+                            <a href="https://127.0.0.1:8000/dashboard" class="flex flex-col items-center justify-center transition-all flex-1 text-on-surface-variant opacity-60 hover:opacity-100">
+                    <span class="material-symbols-outlined text-[24px]">home</span>
+                    <span class="text-[10px] font-bold uppercase tracking-tighter">Home</span>
+                </a>
+                                
+                            <a href="https://127.0.0.1:8000/settings/profile" class="flex flex-col items-center justify-center transition-all flex-1 text-on-surface-variant opacity-60 hover:opacity-100">
+                    <span class="material-symbols-outlined text-[24px]">person</span>
+                    <span class="text-[10px] font-bold uppercase tracking-tighter">Profile</span>
+                </a>
+                        </div>
+</nav>
+
+    
+    <script>
+    function warehouseApp() {
+        return {
+            drawerOpen: false,
+            sidebarOpen: true,
+            notifications: [],
+            unreadCount: 0,
+
+            init() {
+                this.fetchNotifications();
+                window.addEventListener('new-notification', (e) => this.handleRealtimeNotification(e.detail));
+            },
+
+            handleRealtimeNotification(notif) {
+                const existingIds = new Set(this.notifications.map(n => n.id));
+                if (!existingIds.has(notif.id)) {
+                    this.notifications.unshift(notif);
+                    this.unreadCount = this.notifications.filter(n => !n.read).length;
+                    if (window.showToast) window.showToast(notif.title, notif.body);
+                }
+            },
+
+            async fetchNotifications() {
+                try {
+                    const res = await fetch('/notifications-web', {
+                        credentials: 'same-origin',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    this.notifications = data.notifications || [];
+                    this.unreadCount = data.unread_count || 0;
+                } catch (e) {
+                    console.warn('Failed to fetch notifications:', e);
+                }
+            },
+
+            async markRead(notif) {
+                if (notif.read) return;
+                notif.read = true;
+                this.unreadCount = this.notifications.filter(n => !n.read).length;
+                try {
+                    await fetch('/notifications-web/' + notif.id + '/read', {
+                        method: 'PUT',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        },
+                    });
+                } catch (e) {
+                    console.warn('Failed to mark read:', e);
+                }
+            },
+
+            async markAllRead() {
+                this.notifications.forEach(n => n.read = true);
+                this.unreadCount = 0;
+                try {
+                    await fetch('/notifications-web/read-all', {
+                        method: 'PUT',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        },
+                    });
+                } catch (e) {
+                    console.warn('Failed to mark all read:', e);
+                }
+            },
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('nav .bg-primary').forEach(function(el) {
+            el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        });
+    });
+
+    window.showToast = function(title, body) {
+        const toast = document.createElement('div');
+        toast.className = 'fixed top-4 right-4 z-[100] bg-surface-container-lowest border border-outline-variant rounded-lg p-4 shadow-lg max-w-sm transition-all duration-300';
+        toast.innerHTML = '<div class="flex items-start gap-3"><span class="text-primary">🔔</span><div><p class="font-body-sm font-semibold text-on-surface">' + title + '</p><p class="font-body-sm text-on-surface-variant text-sm">' + (body || '') + '</p></div></div>';
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 5000);
+    };
+</script>
+    <!-- Livewire Scripts -->
+<script >
+    console.warn('Livewire: The published Livewire assets are out of date\n See: https://livewire.laravel.com/docs/installation#publishing-livewires-assets-to-public-directory')
+</script>
+<script src="https://127.0.0.1:8000/vendor/livewire/livewire.js?id=ab6b028c"   data-csrf="HHZQceJLF8XqoZGaWJxxbpsHzRAnDei6CnPS6W3o" data-module-url="https://127.0.0.1:8000/livewire-72d5c7d2" data-update-uri="https://127.0.0.1:8000/livewire-72d5c7d2/update" data-navigate-once="true"></script>
+
+</body>
+</html>

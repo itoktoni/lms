@@ -15,8 +15,8 @@ class BaseModel extends Model
 {
     use DefaultEntity, Filterable, OptionTrait, Sortable;
 
-    protected $table = 'products';
-
+    // Remove hardcoded products table reference since it's not part of our application
+    // Each model should define its own table name
     protected $primaryKey = 'id';
 
     public $timestamps = true;
@@ -33,10 +33,11 @@ class BaseModel extends Model
      */
     public static $sortColumns = [];
 
-    public function rules()
+    public function rules(): array
     {
         return [
             $this->field_name() => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
         ];
     }
 }
