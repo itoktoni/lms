@@ -16,7 +16,7 @@ $errorClass = 'font-label-caps text-label-caps text-error mt-1 block';
 @if(in_array($field->type, ['text', 'url', 'email', 'color', 'slug']))
     <input type="{{ $field->type === 'slug' ? 'text' : $field->type }}" name="{{ $fieldName }}" value="{{ $oldValue }}" class="{{ $inputClass }}" {{ $required }}>
 @elseif($field->type === 'textarea' || $field->type === 'wysiwyg')
-    <textarea name="{{ $fieldName }}" rows="{{ $field->type === 'wysiwyg' ? 8 : 3 }}" class="w-full px-4 py-3 bg-white border {{ $hasError ? 'border-error' : 'border-outline-variant' }} rounded-lg focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-body-sm" {{ $required }}>{{ $oldValue }}</textarea>
+    <textarea name="{{ $fieldName }}" rows="{{ $field->type === 'wysiwyg' ? 8 : 3 }}" @if($field->type === 'wysiwyg') class="w-full cms-wysiwyg" data-wysiwyg="1" @else class="w-full px-4 py-3 bg-white border {{ $hasError ? 'border-error' : 'border-outline-variant' }} rounded-lg focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-body-sm" @endif {{ $required }}>{{ $oldValue }}</textarea>
 @elseif($field->type === 'number' || $field->type === 'integer' || $field->type === 'float')
     <input type="number" name="{{ $fieldName }}" value="{{ $oldValue }}" class="{{ $inputClass }}" {{ $required }}>
 @elseif($field->type === 'select')
@@ -67,10 +67,10 @@ $errorClass = 'font-label-caps text-label-caps text-error mt-1 block';
         {{-- Browse button --}}
         <div class="mt-2 flex gap-2">
             <button type="button" onclick="openImageBrowser('{{ $pickerId }}')" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm">
-                <i class="fas fa-images text-xs"></i> Browse Media Library
+                <i class="fas fa-images text-xs"></i> Media Library
             </button>
             <label class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm cursor-pointer">
-                <i class="fas fa-upload text-xs"></i> Upload File
+                <i class="fas fa-upload text-xs"></i> Image
                 <input type="file" accept="image/*" class="hidden" onchange="handleImageFileSelect(event, '{{ $pickerId }}')">
             </label>
         </div>

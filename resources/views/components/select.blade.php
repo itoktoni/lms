@@ -3,7 +3,7 @@
     global $activeBladeModel;
     $label = $label ?? formatLabel($name);
     $m = $model ?? $activeBladeModel ?? null;
-    $selected = $default ?? ($m ? old($name, data_get($m, $name, '')) : old($name, ''));
+    $selected = old($name, $default ?? ($m ? data_get($m, $name, '') : ''));
     $hasError = $errors->has($name);
     $isTomSelect = $attributes->get('class') && str_contains($attributes->get('class'), 'search');
     $extraClass = $attributes->get('class') ? $attributes->get('class') : '';
@@ -138,8 +138,9 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var el = document.getElementById('select-{{ $name }}');
+    if (!el) return;
     var placeholderText = el.querySelector('option[value=""]');
-    var ts = new TomSelect('#select-{{ $name }}', {
+    var ts = new TomSelect(el, {
         {!! $multiple ? 'create: true,' : 'create: false,' !!}
         plugins: {!! $multiple ? json_encode(['remove_button']) : json_encode([]) !!},
         {!! !$multiple && $placeholder !== false ? "placeholder: '" . addslashes($placeholder ?: '-- Silahkan Pilih --') . "'," : '' !!}

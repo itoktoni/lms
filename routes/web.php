@@ -7,7 +7,7 @@ use Buki\AutoRoute\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', [\App\Http\Controllers\PublicController::class, 'index'])->name('home');
 
 Route::middleware('auth')->post('/centrifugo/token', function (Request $request) {
     if (!config('langkahkecil.notification_enable')) {

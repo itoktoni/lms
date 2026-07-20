@@ -13,7 +13,9 @@ class ContainerRenderer
     public static function render(ContentEntry $entry, string $containerFieldName = 'page_builder'): string
     {
         $containerField = CustomField::where('name', $containerFieldName)
-            ->where('content_type_id', $entry->content_type_id)
+            ->where(function ($q) {
+                $q->whereNull('content_type_id')->orWhere('content_type_id', '!=', 0);
+            })
             ->first();
 
         if (!$containerField || !$containerField->isContainerType()) {

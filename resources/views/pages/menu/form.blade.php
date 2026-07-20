@@ -14,7 +14,7 @@
             @endbind
         </x-card>
 
-        <x-card label="Menu Items">
+        <x-card label="Menu Items" :noGrid="true">
             <div id="menu-items-builder">
                 <div id="menu-items-list" class="space-y-2">
                     @php $existingItems = old('items', $model->items ?? []); @endphp
@@ -22,17 +22,17 @@
                         @foreach($existingItems as $index => $item)
                         <div class="menu-item-row flex items-start gap-2 p-3 bg-base-200 rounded-lg border border-base-300" data-index="{{ $index }}">
                             <div class="flex flex-col gap-2 flex-1">
-                                <div class="grid grid-cols-2 gap-2">
-                                    <input type="text" name="items[{{ $index }}][label]" value="{{ $item['label'] ?? '' }}" placeholder="Label" class="input input-bordered input-sm w-full" required />
-                                    <input type="text" name="items[{{ $index }}][url]" value="{{ $item['url'] ?? '' }}" placeholder="URL" class="input input-bordered input-sm w-full" required />
+                                <div class="flex flex-wrap gap-2">
+                                    <input type="text" name="items[{{ $index }}][label]" value="{{ $item['label'] ?? '' }}" placeholder="Label" class="input input-bordered input-sm flex-1 min-w-[200px]" required />
+                                    <input type="text" name="items[{{ $index }}][url]" value="{{ $item['url'] ?? '' }}" placeholder="URL" class="input input-bordered input-sm flex-1 min-w-[200px]" required />
                                 </div>
-                                <div class="grid grid-cols-3 gap-2">
-                                    <input type="text" name="items[{{ $index }}][icon]" value="{{ $item['icon'] ?? '' }}" placeholder="Icon (optional)" class="input input-bordered input-sm w-full" />
-                                    <select name="items[{{ $index }}][target]" class="select select-bordered select-sm w-full">
+                                <div class="flex flex-wrap gap-2">
+                                    <input type="text" name="items[{{ $index }}][icon]" value="{{ $item['icon'] ?? '' }}" placeholder="Icon (optional)" class="input input-bordered input-sm flex-1 min-w-[140px]" />
+                                    <select name="items[{{ $index }}][target]" class="select select-bordered select-sm flex-1 min-w-[140px]">
                                         <option value="_self" {{ ($item['target'] ?? '_self') === '_self' ? 'selected' : '' }}>Same Window</option>
                                         <option value="_blank" {{ ($item['target'] ?? '') === '_blank' ? 'selected' : '' }}>New Tab</option>
                                     </select>
-                                    <input type="number" name="items[{{ $index }}][sort_order]" value="{{ $item['sort_order'] ?? $index }}" placeholder="Order" class="input input-bordered input-sm w-full" />
+                                    <input type="number" name="items[{{ $index }}][sort_order]" value="{{ $item['sort_order'] ?? $index }}" placeholder="Order" class="input input-bordered input-sm flex-1 min-w-[140px]" />
                                 </div>
                                 {{-- Children --}}
                                 @if(!empty($item['children']))
@@ -40,13 +40,13 @@
                                     @foreach($item['children'] as $childIndex => $child)
                                     <div class="menu-child-row flex items-start gap-2 p-2 bg-base-100 rounded border border-base-300">
                                         <div class="flex flex-col gap-2 flex-1">
-                                            <div class="grid grid-cols-2 gap-2">
-                                                <input type="text" name="items[{{ $index }}][children][{{ $childIndex }}][label]" value="{{ $child['label'] ?? '' }}" placeholder="Label" class="input input-bordered input-sm w-full" required />
-                                                <input type="text" name="items[{{ $index }}][children][{{ $childIndex }}][url]" value="{{ $child['url'] ?? '' }}" placeholder="URL" class="input input-bordered input-sm w-full" required />
+                                            <div class="flex flex-wrap gap-2">
+                                                <input type="text" name="items[{{ $index }}][children][{{ $childIndex }}][label]" value="{{ $child['label'] ?? '' }}" placeholder="Label" class="input input-bordered input-sm flex-1 min-w-[200px]" required />
+                                                <input type="text" name="items[{{ $index }}][children][{{ $childIndex }}][url]" value="{{ $child['url'] ?? '' }}" placeholder="URL" class="input input-bordered input-sm flex-1 min-w-[200px]" required />
                                             </div>
-                                            <div class="grid grid-cols-3 gap-2">
-                                                <input type="text" name="items[{{ $index }}][children][{{ $childIndex }}][icon]" value="{{ $child['icon'] ?? '' }}" placeholder="Icon" class="input input-bordered input-sm w-full" />
-                                                <select name="items[{{ $index }}][children][{{ $childIndex }}][target]" class="select select-bordered select-sm w-full">
+                                            <div class="flex flex-wrap gap-2">
+                                                <input type="text" name="items[{{ $index }}][children][{{ $childIndex }}][icon]" value="{{ $child['icon'] ?? '' }}" placeholder="Icon" class="input input-bordered input-sm flex-1 min-w-[140px]" />
+                                                <select name="items[{{ $index }}][children][{{ $childIndex }}][target]" class="select select-bordered select-sm flex-1 min-w-[140px]">
                                                     <option value="_self" {{ ($child['target'] ?? '_self') === '_self' ? 'selected' : '' }}>Same Window</option>
                                                     <option value="_blank" {{ ($child['target'] ?? '') === '_blank' ? 'selected' : '' }}>New Tab</option>
                                                 </select>
@@ -89,17 +89,17 @@
             const html = `
                 <div class="menu-item-row flex items-start gap-2 p-3 bg-base-200 rounded-lg border border-base-300" data-index="${menuItemIndex}">
                     <div class="flex flex-col gap-2 flex-1">
-                        <div class="grid grid-cols-2 gap-2">
-                            <input type="text" name="items[${menuItemIndex}][label]" placeholder="Label" class="input input-bordered input-sm w-full" required />
-                            <input type="text" name="items[${menuItemIndex}][url]" placeholder="URL" class="input input-bordered input-sm w-full" required />
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" name="items[${menuItemIndex}][label]" placeholder="Label" class="input input-bordered input-sm flex-1 min-w-[200px]" required />
+                            <input type="text" name="items[${menuItemIndex}][url]" placeholder="URL" class="input input-bordered input-sm flex-1 min-w-[200px]" required />
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <input type="text" name="items[${menuItemIndex}][icon]" placeholder="Icon (optional)" class="input input-bordered input-sm w-full" />
-                            <select name="items[${menuItemIndex}][target]" class="select select-bordered select-sm w-full">
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" name="items[${menuItemIndex}][icon]" placeholder="Icon (optional)" class="input input-bordered input-sm flex-1 min-w-[140px]" />
+                            <select name="items[${menuItemIndex}][target]" class="select select-bordered select-sm flex-1 min-w-[140px]">
                                 <option value="_self">Same Window</option>
                                 <option value="_blank">New Tab</option>
                             </select>
-                            <input type="number" name="items[${menuItemIndex}][sort_order]" value="${menuItemIndex}" placeholder="Order" class="input input-bordered input-sm w-full" />
+                            <input type="number" name="items[${menuItemIndex}][sort_order]" value="${menuItemIndex}" placeholder="Order" class="input input-bordered input-sm flex-1 min-w-[140px]" />
                         </div>
                         <button type="button" onclick="addChildItem(this, ${menuItemIndex})" class="btn btn-xs btn-ghost text-primary">
                             <i class="fas fa-plus"></i> Add Child Item
@@ -125,13 +125,13 @@
             const html = `
                 <div class="menu-child-row flex items-start gap-2 p-2 bg-base-100 rounded border border-base-300">
                     <div class="flex flex-col gap-2 flex-1">
-                        <div class="grid grid-cols-2 gap-2">
-                            <input type="text" name="items[${parentIndex}][children][${childIndex}][label]" placeholder="Label" class="input input-bordered input-sm w-full" required />
-                            <input type="text" name="items[${parentIndex}][children][${childIndex}][url]" placeholder="URL" class="input input-bordered input-sm w-full" required />
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" name="items[${parentIndex}][children][${childIndex}][label]" placeholder="Label" class="input input-bordered input-sm flex-1 min-w-[200px]" required />
+                            <input type="text" name="items[${parentIndex}][children][${childIndex}][url]" placeholder="URL" class="input input-bordered input-sm flex-1 min-w-[200px]" required />
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <input type="text" name="items[${parentIndex}][children][${childIndex}][icon]" placeholder="Icon" class="input input-bordered input-sm w-full" />
-                            <select name="items[${parentIndex}][children][${childIndex}][target]" class="select select-bordered select-sm w-full">
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" name="items[${parentIndex}][children][${childIndex}][icon]" placeholder="Icon" class="input input-bordered input-sm flex-1 min-w-[140px]" />
+                            <select name="items[${parentIndex}][children][${childIndex}][target]" class="select select-bordered select-sm flex-1 min-w-[140px]">
                                 <option value="_self">Same Window</option>
                                 <option value="_blank">New Tab</option>
                             </select>

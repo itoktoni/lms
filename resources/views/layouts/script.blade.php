@@ -114,6 +114,7 @@
     // Vanilla JS Image Browser
     var imgBrowser = {
         activePickerId: null,
+        onSelect: null,
         selectedImage: null,
         images: [],
         loading: false,
@@ -123,8 +124,9 @@
         uploadProgress: 0,
         uploading: false,
 
-        open: function(pickerId) {
-            this.activePickerId = pickerId;
+        open: function(pickerId, onSelect) {
+            this.activePickerId = pickerId || null;
+            this.onSelect = typeof onSelect === 'function' ? onSelect : null;
             this.selectedImage = null;
             this.searchQuery = '';
             this.currentPage = 1;
@@ -141,7 +143,46 @@
             var modal = document.getElementById('image-browser-modal');
             if (modal) modal.style.display = 'none';
             this.activePickerId = null;
+            this.onSelect = null;
             this.selectedImage = null;
+        },
+
+        dragCounter: 0,
+
+        handleDragEnter: function(e) {
+            e.preventDefault();
+            this.dragCounter++;
+            var overlay = document.getElementById('img-browser-drop-overlay');
+            if (overlay) overlay.style.display = 'flex';
+        },
+
+        handleDragLeave: function(e) {
+            e.preventDefault();
+            this.dragCounter--;
+            if (this.dragCounter <= 0) {
+                this.dragCounter = 0;
+                var overlay = document.getElementById('img-browser-drop-overlay');
+                if (overlay) overlay.style.display = 'none';
+            }
+        },
+
+        handleDragOver: function(e) {
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        },
+
+        handleDrop: function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.dragCounter = 0;
+            var overlay = document.getElementById('img-browser-drop-overlay');
+            if (overlay) overlay.style.display = 'none';
+            var files = e.dataTransfer ? e.dataTransfer.files : [];
+            var images = [];
+            for (var i = 0; i < files.length; i++) {
+                if (files[i].type.startsWith('image/')) images.push(files[i]);
+            }
+            if (images.length) this.uploadFiles(images);
         },
 
         loadImages: async function(page) {
@@ -203,7 +244,14 @@
         },
 
         confirm: function() {
-            if (this.selectedImage && this.activePickerId) {
+            if (!this.selectedImage) return;
+            // Callback mode (e.g. TinyMCE image dialog)
+            if (typeof this.onSelect === 'function') {
+                this.onSelect(this.selectedImage.url, { alt: this.selectedImage.alt || this.selectedImage.filename });
+                this.hide();
+                return;
+            }
+            if (this.activePickerId) {
                 var input = document.getElementById(this.activePickerId + '_input');
                 var previewWrap = document.getElementById(this.activePickerId + '_preview_wrap');
                 var preview = document.getElementById(this.activePickerId + '_preview');
@@ -218,9 +266,9 @@
             }
         },
 
-        uploadFiles: function(event) {
-            var files = event.target.files;
-            if (!files.length) return;
+        uploadFiles: function(eventOrFiles) {
+            var files = eventOrFiles.target ? eventOrFiles.target.files : eventOrFiles;
+            if (!files || !files.length) return;
             var self = this;
             self.uploading = true;
             self.uploadProgress = 0;
@@ -246,7 +294,7 @@
             };
             xhr.onerror = function() { self.uploading = false; alert('Upload failed.'); self.updateUI(); };
             xhr.send(formData);
-            event.target.value = '';
+            if (eventOrFiles.target) eventOrFiles.target.value = '';
         },
 
         updateUI: function() {
@@ -388,7 +436,16 @@
             </div>
         </div>
         {{-- Content --}}
-        <div class="flex-1 overflow-y-auto p-6">
+        <div id="img-browser-content" class="flex-1 overflow-y-auto p-6 relative"
+             ondragenter="imgBrowser.handleDragEnter(event)"
+             ondragleave="imgBrowser.handleDragLeave(event)"
+             ondragover="imgBrowser.handleDragOver(event)"
+             ondrop="imgBrowser.handleDrop(event)">
+            <div id="img-browser-drop-overlay" style="display:none;" class="absolute inset-0 z-50 bg-blue-50/95 border-4 border-dashed border-blue-500 rounded-lg flex flex-col items-center justify-center pointer-events-none">
+                <i class="fas fa-cloud-upload-alt text-6xl text-blue-500 mb-4"></i>
+                <p class="text-xl font-semibold text-blue-700">Drop images to upload</p>
+                <p class="text-sm text-blue-500 mt-1">Release your files here</p>
+            </div>
             <div id="img-browser-loading" class="flex items-center justify-center py-12" style="display:none;">
                 <i class="fas fa-spinner fa-spin text-3xl text-gray-400"></i>
             </div>

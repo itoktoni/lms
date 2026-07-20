@@ -135,8 +135,61 @@ $layoutColors = [
             </div>
         </div>
     @elseif($isMultiple)
-        {{-- Multiple mode: Livewire repeater --}}
-        <livewire:cms.repeater-container :field-id="$field->id" :name-prefix="$namePrefix" :value="$containerData" :wire:key="'repeater-'.$field->id" />
+        {{-- Multiple mode: repeatable set of child fields (plain HTML, submits via parent form) --}}
+        <div class="repeater-wrapper border border-gray-200 rounded-lg bg-gray-50 p-3" id="repeater-{{ $field->name }}">
+            <div class="repeater-items space-y-2" id="repeater-items-{{ $field->name }}">
+                @forelse($containerData as $itemIdx => $item)
+                    <div class="repeater-item bg-white border border-gray-200 rounded-md p-3 space-y-3" data-index="{{ $itemIdx }}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-400 font-medium">#{{ $itemIdx + 1 }}</span>
+                            <button type="button" onclick="this.closest('.repeater-item').remove(); checkRepeaterEmpty('{{ $field->name }}');" class="text-gray-300 hover:text-red-500 transition-colors">
+                                <i class="fas fa-times text-xs"></i>
+                            </button>
+                        </div>
+                        @foreach($children as $childField)
+                            @php
+                                $childValue = $item[$childField->name] ?? $childField->default_value ?? '';
+                            @endphp
+                            @if($childField->type === 'container')
+                                @include('pages.contententry.partials.container-field', ['field' => $childField, 'value' => $childValue, 'namePrefix' => $fieldName . '[' . $itemIdx . ']'])
+                            @else
+                                @include('pages.contententry.partials.basic-field', ['field' => $childField, 'value' => $childValue, 'namePrefix' => $fieldName . '[' . $itemIdx . ']'])
+                            @endif
+                        @endforeach
+                    </div>
+                @empty
+                    <div id="repeater-empty-{{ $field->name }}" class="text-center py-4 text-gray-400 text-xs">
+                        <i class="fas fa-inbox mb-1 block text-lg opacity-30"></i>
+                        No items yet. Click "Add" below.
+                    </div>
+                @endforelse
+            </div>
+
+            {{-- Hidden template used for cloning new empty items --}}
+            <template id="repeater-template-{{ $field->name }}">
+                <div class="repeater-item bg-white border border-gray-200 rounded-md p-3 space-y-3" data-index="__IDX__">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-400 font-medium">#__IDX_PLUS_1__</span>
+                        <button type="button" onclick="this.closest('.repeater-item').remove(); checkRepeaterEmpty('{{ $field->name }}');" class="text-gray-300 hover:text-red-500 transition-colors">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    </div>
+                    @foreach($children as $childField)
+                        @if($childField->type === 'container')
+                            @include('pages.contententry.partials.container-field', ['field' => $childField, 'value' => $childField->default_value, 'namePrefix' => $fieldName . '[__IDX__]'])
+                        @else
+                            @include('pages.contententry.partials.basic-field', ['field' => $childField, 'value' => $childField->default_value, 'namePrefix' => $fieldName . '[__IDX__]'])
+                        @endif
+                    @endforeach
+                </div>
+            </template>
+
+            <div class="mt-3 text-right">
+                <button type="button" onclick="addRepeaterItemFromServer('{{ $field->name }}')" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100 transition-colors border border-blue-200">
+                    <i class="fas fa-plus text-[10px]"></i> Add {{ $field->label }}
+                </button>
+            </div>
+        </div>
     @else
         {{-- Single mode: render children once --}}
         <div class="single-container border border-gray-200 rounded-lg bg-white p-4 space-y-3">

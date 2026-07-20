@@ -46,10 +46,18 @@ if ($model->exists && empty($activeFieldGroups) && !$hasExplicitActiveGroups) {
     $activeFieldGroups = array_values(array_unique($activeFieldGroups));
 }
 $activeFieldGroups = array_map('intval', $activeFieldGroups);
-$activeGroups = $fieldGroups->whereIn('id', $activeFieldGroups);
+$activeGroups = $fieldGroups->whereIn('id', $activeFieldGroups)->values();
+// Preserve explicit order from meta
+if (!empty($activeFieldGroups)) {
+    $activeGroups = $activeGroups->sortBy(function ($group) use ($activeFieldGroups) {
+        return array_search($group->id, $activeFieldGroups);
+    })->values();
+}
 
 $categories = \App\Models\Category::pluck('name', 'id');
 $tags = \App\Models\Tag::pluck('name', 'id');
+$selectedCategories = old('category_ids', $model->exists ? $model->categories->pluck('id')->toArray() : []);
+$selectedTags = old('tag_ids', $model->exists ? $model->tags->pluck('id')->toArray() : []);
 
 // Layout icons
 $layoutIcons = [
@@ -88,14 +96,77 @@ $layoutColors = [
                 <x-input col="6" name="title" />
                 <x-input col="6" name="slug" />
                 <x-select col="6" name="status" :options="['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']" />
-                <x-input col="12" name="excerpt" type="textarea" />
-                <x-input col="12" name="content" type="textarea" />
-                <x-input col="6" name="featured_image" />
-                <x-input col="6" name="menu_order" type="number" />
-                <x-input col="6" name="published_at" type="datetime-local" />
+                <div class="col-span-12">
+                    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Excerpt</label>
+                    <textarea name="excerpt" rows="3" class="w-full px-4 py-3 bg-white border {{ $errors->has('excerpt') ? 'border-error' : 'border-outline-variant' }} rounded-lg focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-body-sm">{{ old('excerpt', $model->excerpt ?? '') }}</textarea>
+                </div>
+                <div class="col-span-12">
+                    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Content</label>
+                    <textarea name="content" rows="10" class="w-full cms-wysiwyg" data-wysiwyg="1">{{ old('content', $model->content ?? '') }}</textarea>
+                </div>
+
+                <x-input col="2" name="menu_order" type="number" />
+                <x-input col="4" name="published_at" type="datetime-local" label="Published At" />
+
+                 <div class="col-span-12 md:col-span-6">
+                    @php $fiValue = old('featured_image', $model->featured_image ?? ''); $pickerId = 'picker_featured_image'; @endphp
+                    <label class="font-body-sm text-body-sm font-bold text-on-surface-variant block mb-1">Featured Image</label>
+                    <div id="{{ $pickerId }}" class="image-picker-wrapper">
+                        <div id="{{ $pickerId }}_dropzone" class="relative border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 hover:bg-blue-50/30 transition-colors cursor-pointer"
+                             ondragover="event.preventDefault(); this.classList.add('border-blue-500','bg-blue-50')"
+                             ondragleave="this.classList.remove('border-blue-500','bg-blue-50')"
+                             ondrop="handleImageDrop(event, '{{ $pickerId }}')">
+                            <div id="{{ $pickerId }}_dropzone_content" @if($fiValue) style="display:none" @endif>
+                                <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                                <p class="text-sm text-gray-500">Drag & drop image here, or click to select</p>
+                                <input type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                       onchange="handleImageFileSelect(event, '{{ $pickerId }}')">
+                            </div>
+                            <div id="{{ $pickerId }}_preview_wrap" class="flex items-center gap-3 justify-center" @if(!$fiValue) style="display:none" @endif>
+                                <img id="{{ $pickerId }}_preview" src="{{ $fiValue }}" class="h-24 w-auto object-cover rounded border border-gray-200" alt="Preview">
+                                <div class="flex flex-col gap-1">
+                                    <button type="button" onclick="event.stopPropagation(); openImageBrowser('{{ $pickerId }}')" class="text-blue-500 hover:text-blue-700 text-xs">
+                                        <i class="fas fa-exchange-alt"></i> Change
+                                    </button>
+                                    <button type="button" onclick="event.stopPropagation(); imgPickerRemove('{{ $pickerId }}')" class="text-red-500 hover:text-red-700 text-xs">
+                                        <i class="fas fa-trash-can"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="{{ $pickerId }}_upload_progress" class="hidden mt-2">
+                                <div class="flex items-center gap-2 justify-center">
+                                    <i class="fas fa-spinner fa-spin text-blue-500"></i>
+                                    <span class="text-sm text-blue-600">Uploading...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="featured_image" id="{{ $pickerId }}_input" value="{{ $fiValue }}">
+                        <div class="mt-2 flex gap-2">
+                            <button type="button" onclick="openImageBrowser('{{ $pickerId }}')" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm">
+                                <i class="fas fa-images text-xs"></i> Browse Media Library
+                            </button>
+                            <label class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm cursor-pointer">
+                                <i class="fas fa-upload text-xs"></i> Upload File
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageFileSelect(event, '{{ $pickerId }}')">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
             @endbind
         </x-card>
 
+        {{-- Categories --}}
+        <x-card label="Categories">
+            <x-select name="category_ids[]" label="Categories" :options="$categories" :multiple="true" placeholder="Select categories" class="search" :default="$selectedCategories" />
+        </x-card>
+
+        {{-- Tags --}}
+        <x-card label="Tags">
+            <x-select name="tag_ids[]" label="Tags" :options="$tags" :multiple="true" placeholder="Select tags" class="search" :default="$selectedTags" />
+        </x-card>
+
+         @if(!empty($contentType))
         {{-- Dynamic Field Group Sections --}}
         <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 form-card mt-6">
             <h3 class="font-headline-md text-headline-md text-on-surface pb-4 mb-4 border-b border-outline-variant flex items-center gap-2">
@@ -122,17 +193,23 @@ $layoutColors = [
                 {{-- Active sections container --}}
                 <div id="active-sections" class="space-y-4">
                     @foreach($activeGroups as $group)
-                    <div class="section-card border border-gray-200 rounded-lg bg-white shadow-sm" data-group-id="{{ $group->id }}">
-                        <div class="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-t-lg section-handle select-none">
+                    <div class="section-card section-item border border-gray-200 rounded-lg bg-white shadow-sm" data-group-id="{{ $group->id }}">
+                        <div class="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-t-lg section-handle select-none cursor-pointer" onclick="toggleSection(this)">
                             <div class="flex items-center gap-3">
                                 <i class="fas fa-grip-vertical text-gray-300"></i>
+                                <span class="section-order text-xs font-medium text-gray-500 w-6">{{ $loop->iteration }}.</span>
                                 <span class="text-sm font-semibold text-gray-800">{{ $group->name }}</span>
                             </div>
-                            <button type="button" onclick="removeGroupSection(this)" class="p-1.5 text-gray-400 hover:text-red-600 rounded hover:bg-red-50 transition-colors" title="Remove Section">
-                                <i class="fas fa-trash-can text-xs"></i>
-                            </button>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="event.stopPropagation(); toggleSection(this)" class="p-1.5 text-gray-400 hover:text-gray-600 rounded hover:bg-gray-200 transition-colors" title="Collapse/Expand">
+                                    <i class="fas fa-chevron-up text-xs transition-transform"></i>
+                                </button>
+                                <button type="button" onclick="event.stopPropagation(); removeGroupSection(this)" class="p-1.5 text-gray-400 hover:text-red-600 rounded hover:bg-red-50 transition-colors" title="Remove Section">
+                                    <i class="fas fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
                         </div>
-                        <div class="p-4 space-y-4">
+                        <div class="p-4 space-y-4 section-fields">
                             @foreach($group->fields as $field)
                                 @php
                                     $fieldValue = $allMeta[$field->name] ?? $field->default_value;
@@ -193,37 +270,17 @@ $layoutColors = [
                 @endif
             @endif
         </div>
-
-        {{-- Categories --}}
-        <x-card label="Categories">
-            @foreach($categories as $catId => $catName)
-            <label class="inline-flex items-center mr-4 mb-2">
-                <input type="checkbox" name="category_ids[]" value="{{ $catId }}" {{ in_array($catId, $model->categories->pluck('id')->toArray()) ? 'checked' : '' }} class="rounded border-gray-300 text-blue-600">
-                <span class="ml-2 text-sm">{{ $catName }}</span>
-            </label>
-            @endforeach
-        </x-card>
-
-        {{-- Tags --}}
-        <x-card label="Tags">
-            <div class="flex flex-wrap gap-2">
-                @foreach($tags as $tagId => $tagName)
-                <label class="inline-flex items-center">
-                    <input type="checkbox" name="tag_ids[]" value="{{ $tagId }}" {{ in_array($tagId, $model->tags->pluck('id')->toArray()) ? 'checked' : '' }} class="rounded border-gray-300 text-blue-600">
-                    <span class="ml-2 text-sm">{{ $tagName }}</span>
-                </label>
-                @endforeach
-            </div>
-        </x-card>
+        @endif
 
         <x-action :model="$model" :action="['save']"/>
     </x-form>
 
     <style>
-        .section-item.collapsed .section-fields { display: none; }
-        .section-item.collapsed .section-handle .fa-chevron-up { transform: rotate(180deg); }
+        .section-card.collapsed .section-fields { display: none; }
+        .section-card.collapsed .fa-chevron-up { transform: rotate(180deg); }
     </style>
 
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
     <script>
         // Reload form when content type changes
         document.addEventListener('DOMContentLoaded', function() {
@@ -233,6 +290,27 @@ $layoutColors = [
                     var url = new URL(window.location.href);
                     url.searchParams.set('content_type_id', this.value);
                     window.location.href = url.toString();
+                });
+            }
+
+            // Initialize Sortable for drag and drop
+            var sortableEl = document.getElementById('active-sections');
+            if (sortableEl) {
+                new Sortable(sortableEl, {
+                    handle: '.section-handle',
+                    animation: 150,
+                    ghostClass: 'bg-blue-50',
+                    onEnd: function(evt) {
+                        updateActiveGroupOrder();
+                    }
+                });
+            }
+
+            // Update order before form submit
+            var form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function() {
+                    updateActiveGroupOrder();
                 });
             }
 
@@ -318,6 +396,8 @@ $layoutColors = [
                     if (newCard) {
                         newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
+
+                    updateActiveGroupOrder();
                 }
             } catch (e) {
                 console.error('Failed to load section:', e);
@@ -341,6 +421,7 @@ $layoutColors = [
             card.style.opacity = '0.5';
             setTimeout(function() {
                 card.remove();
+                updateActiveGroupOrder();
                 var container = document.getElementById('active-sections');
                 if (container.children.length === 0) {
                     var emptyState = document.getElementById('empty-sections-state');
@@ -379,10 +460,38 @@ $layoutColors = [
 
         // Toggle section collapse/expand
         function toggleSection(btn) {
-            var section = btn.closest('.section-item');
-            if (section) {
-                section.classList.toggle('collapsed');
+            var card = btn.closest('.section-card');
+            if (card) {
+                card.classList.toggle('collapsed');
             }
+        }
+
+        // Update hidden inputs order after drag and drop
+        function updateActiveGroupOrder() {
+            var container = document.getElementById('active-sections');
+            var idsContainer = document.getElementById('active-group-ids');
+            if (!container || !idsContainer) return;
+
+            var newOrder = [];
+            container.querySelectorAll('.section-card').forEach(function(card, index) {
+                var groupId = card.dataset.groupId;
+                newOrder.push(groupId);
+
+                var orderSpan = card.querySelector('.section-order');
+                if (orderSpan) {
+                    orderSpan.textContent = (index + 1) + '.';
+                }
+            });
+
+            idsContainer.innerHTML = '';
+            newOrder.forEach(function(groupId) {
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'active_field_groups[]';
+                input.value = groupId;
+                input.dataset.groupId = groupId;
+                idsContainer.appendChild(input);
+            });
         }
 
         // Remove section
@@ -638,12 +747,12 @@ $layoutColors = [
 
             if (emptyState) emptyState.classList.add('hidden');
 
-            var lastItem = container.lastElementChild;
+            var lastItem = container.querySelector('.repeater-item:last-of-type');
             var newItem;
             if (lastItem) {
                 newItem = lastItem.cloneNode(true);
                 // Update all name attributes with new index
-                var itemIdx = container.children.length;
+                var itemIdx = container.querySelectorAll('.repeater-item').length;
                 newItem.querySelectorAll('[name]').forEach(function(input) {
                     input.name = input.name.replace(/\[(\d+)\]/, function(match, p1) {
                         return '[' + itemIdx + ']';
@@ -658,15 +767,116 @@ $layoutColors = [
                     el.textContent = '#' + (itemIdx + 1);
                 });
             } else {
-                // Fallback: reload page to add an empty item
-                var url = new URL(window.location.href);
-                url.searchParams.append('add_repeater_item[' + fieldName + ']', '1');
-                window.location.href = url.toString();
-                return;
+                // Clone from the hidden template for a clean empty item
+                var tpl = document.getElementById('repeater-template-' + fieldName);
+                if (!tpl) return;
+                var itemIdx = 0;
+                var tplHtml = tpl.innerHTML
+                    .replace(/__IDX_PLUS_1__/g, String(itemIdx + 1))
+                    .replace(/__IDX__/g, String(itemIdx));
+                var wrapper = document.createElement('div');
+                wrapper.innerHTML = tplHtml.trim();
+                newItem = wrapper.firstElementChild;
             }
 
             container.appendChild(newItem);
             newItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
+
+        // Show the empty state when a repeater has no items left
+        function checkRepeaterEmpty(fieldName) {
+            var container = document.getElementById('repeater-items-' + fieldName);
+            var emptyState = document.getElementById('repeater-empty-' + fieldName);
+            if (container && emptyState) {
+                emptyState.classList.toggle('hidden', container.children.length > 0);
+            }
+        }
+
+        // --- WYSIWYG (TinyMCE via CDN) ---
+        window.initWysiwyg = function(el) {
+            if (!el || el.dataset.wysiwygInit) return;
+            if (window.tinymce && tinymce.get(el.id)) return;
+            el.dataset.wysiwygInit = '1';
+            tinymce.init({
+                target: el,
+                height: 280,
+                menubar: false,
+                plugins: 'lists link image table code autolink fullscreen media',
+                toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | bullist numlist | link image medialibrary table | removeformat code fullscreen',
+                branding: false,
+                promotion: false,
+                relative_urls: false,
+                block_formats: 'Paragraph=p; Heading 1=h1; Heading 2=h2; Heading 3=h3; Heading 4=h4; Heading 5=h5; Heading 6=h6; Preformatted=pre',
+                // Use our Media Library modal instead of TinyMCE's default uploader
+                file_picker_types: 'image',
+                file_picker_callback: function(cb, value, meta) {
+                    if (meta.fileType === 'image') {
+                        if (typeof imgBrowser === 'undefined') return;
+                        imgBrowser.open(null, function(url) {
+                            cb(url, { alt: '' });
+                        });
+                    }
+                },
+                setup: function(editor) {
+                    editor.on('init', function() { el.dataset.wysiwygInit = '1'; });
+                    // Dedicated Media Library button: opens our modal and inserts the image
+                    editor.ui.registry.addButton('medialibrary', {
+                        text: 'Media',
+                        icon: 'browse',
+                        tooltip: 'Insert from Media Library',
+                        onAction: function() {
+                            if (typeof imgBrowser === 'undefined') return;
+                            imgBrowser.open(null, function(url) {
+                                editor.insertContent('<img src="' + url + '" alt="" />');
+            // Initialize Sortable for drag and drop
+            var sortableEl = document.getElementById('active-sections');
+            if (sortableEl) {
+                new Sortable(sortableEl, {
+                    handle: '.section-handle',
+                    animation: 150,
+                    ghostClass: 'bg-blue-50',
+                    onEnd: function(evt) {
+                        updateActiveGroupOrder();
+                    }
+                });
+            }
+        });
+                        }
+                    });
+                }
+            });
+        };
+
+        window.initAllWysiwyg = function() {
+            if (!window.tinymce) return;
+            document.querySelectorAll('textarea.cms-wysiwyg:not([data-wysiwyg-init])').forEach(function(el) {
+                if (!el.id) el.id = 'wysiwyg-' + Math.random().toString(36).slice(2);
+                window.initWysiwyg(el);
+            });
+        };
+
+        // Re-init editors for any newly added repeater items
+        var _origAddRepeaterItemFromServer = window.addRepeaterItemFromServer;
+        window.addRepeaterItemFromServer = function(fieldName) {
+            _origAddRepeaterItemFromServer(fieldName);
+            setTimeout(window.initAllWysiwyg, 50);
+        };
     </script>
+
+    @push('scripts')
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.3/tinymce.min.js" referrerpolicy="origin"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var tries = 0;
+                var iv = setInterval(function() {
+                    if (window.tinymce) {
+                        clearInterval(iv);
+                        window.initAllWysiwyg();
+                    } else if (++tries > 40) {
+                        clearInterval(iv);
+                    }
+                }, 150);
+            });
+        </script>
+    @endpush
 </x-layouts::app>
