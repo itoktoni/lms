@@ -138,6 +138,7 @@ class ContentEntryController extends Controller
     {
         $html = view('pages.contententry.partials.section-card', [
             'group' => $fieldGroup,
+            'isNewSection' => true,
         ])->render();
 
         return response()->json([

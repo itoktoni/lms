@@ -7,7 +7,7 @@
                     <div class="swiper-slide">
                         <div class="relative">
                             @if(!empty($slide['image']))
-                                <img src="{{ $slide['image'] }}" alt="{{ $slide['text'] ?? '' }}" class="w-full h-96 object-cover rounded-lg" />
+                                <img src="{{ $slide['image'] }}" alt="{{ $slide['text'] ?? '' }}" class="w-full h-full object-cover rounded-lg" />
                             @endif
                             <div class="absolute inset-0 flex items-center justify-center bg-black/40 rounded-lg">
                                 <div class="text-center text-white px-4">

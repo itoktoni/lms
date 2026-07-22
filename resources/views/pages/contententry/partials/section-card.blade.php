@@ -17,7 +17,7 @@
     <div class="p-4 space-y-4 section-fields">
         @foreach($group->fields as $field)
             @php
-                $fieldValue = $field->default_value;
+                $fieldValue = ($isNewSection ?? false) ? null : $field->default_value;
                 if (is_string($fieldValue)) {
                     $decoded = json_decode($fieldValue, true);
                     if (json_last_error() === JSON_ERROR_NONE) {

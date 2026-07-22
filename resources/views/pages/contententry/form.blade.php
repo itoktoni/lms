@@ -297,7 +297,7 @@ $layoutColors = [
             var sortableEl = document.getElementById('active-sections');
             if (sortableEl) {
                 new Sortable(sortableEl, {
-                    handle: '.section-handle',
+                    handle: '.section-card > .section-handle',
                     animation: 150,
                     ghostClass: 'bg-blue-50',
                     onEnd: function(evt) {
