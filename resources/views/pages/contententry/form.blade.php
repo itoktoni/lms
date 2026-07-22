@@ -92,7 +92,7 @@ $layoutColors = [
         {{-- Main Content Card --}}
         <x-card label="Content">
             @bind($model ?? null)
-                <x-select col="6" name="content_type_id" :options="$contentTypes" label="Type" />
+                <x-select col="6" name="content_type_id" default="{{ request()->get('content_type_id') ?? $model->content_type_id ?? '' }}" :options="$contentTypes" label="Type" />
                 <x-input col="6" name="title" />
                 <x-input col="6" name="slug" />
                 <x-select col="6" name="status" :options="['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']" />
@@ -398,6 +398,9 @@ $layoutColors = [
                     }
 
                     updateActiveGroupOrder();
+
+                    // Init WYSIWYG editors for the new section
+                    setTimeout(window.initAllWysiwyg, 100);
                 }
             } catch (e) {
                 console.error('Failed to load section:', e);
@@ -826,21 +829,9 @@ $layoutColors = [
                         tooltip: 'Insert from Media Library',
                         onAction: function() {
                             if (typeof imgBrowser === 'undefined') return;
-                            imgBrowser.open(null, function(url) {
-                                editor.insertContent('<img src="' + url + '" alt="" />');
-            // Initialize Sortable for drag and drop
-            var sortableEl = document.getElementById('active-sections');
-            if (sortableEl) {
-                new Sortable(sortableEl, {
-                    handle: '.section-handle',
-                    animation: 150,
-                    ghostClass: 'bg-blue-50',
-                    onEnd: function(evt) {
-                        updateActiveGroupOrder();
-                    }
-                });
-            }
-        });
+                        imgBrowser.open(null, function(url) {
+                            editor.insertContent('<img src="' + url + '" alt="" />');
+                        });
                         }
                     });
                 }
@@ -849,9 +840,12 @@ $layoutColors = [
 
         window.initAllWysiwyg = function() {
             if (!window.tinymce) return;
-            document.querySelectorAll('textarea.cms-wysiwyg:not([data-wysiwyg-init])').forEach(function(el) {
+            var editors = document.querySelectorAll('textarea.cms-wysiwyg:not([data-wysiwyg-init])');
+            editors.forEach(function(el, i) {
                 if (!el.id) el.id = 'wysiwyg-' + Math.random().toString(36).slice(2);
-                window.initWysiwyg(el);
+                setTimeout(function() {
+                    window.initWysiwyg(el);
+                }, i * 300);
             });
         };
 

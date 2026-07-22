@@ -7,8 +7,8 @@
         <button class="hidden md:block p-2 hover:bg-surface-container rounded-full transition-colors" @click="sidebarOpen = !sidebarOpen">
             <span class="material-symbols-outlined text-[22px] text-on-surface-variant">menu</span>
         </button>
-        <a href="{{ route('dashboard') }}" class="font-headline-md text-headline-md font-bold text-primary">
-            WMS Portal
+        <a href="{{ url('/') }}" class="font-headline-md text-headline-md font-bold text-primary">
+            {{ config('app.name', 'Laravel') }}
         </a>
     </div>
 

@@ -42,7 +42,7 @@ class ContentMeta extends BaseModel
         }
 
         // Decode JSON for certain field types
-        if (in_array($field->type, ['select', 'checkbox', 'repeater', 'group'])) {
+        if (in_array($field->type, ['select', 'checkbox', 'repeater', 'group', 'container'])) {
             $decoded = json_decode($value, true);
             return $decoded !== null ? $decoded : $value;
         }

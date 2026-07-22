@@ -16,12 +16,10 @@ class PublicController extends Controller
         $contentTypes = ContentType::where('is_active', true)->get();
 
         $homeEntry = ContentEntry::with(['contentMeta.customField', 'contentType'])->whereHas('contentType', function ($q) {
-            $q->where('slug', 'page');
+            $q->whereIn('slug', ['homepage', 'page']);
         })
             ->where('slug', 'homepage')
             ->where('status', 'published')
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now())
             ->first();
 
         $homeData = $homeEntry ? ContentEntryExtractor::extract($homeEntry) : null;

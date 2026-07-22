@@ -29,12 +29,12 @@
         "riverskies/laravel-mobile-detect": "^1.3"
     },
     "require-dev": {
+        "andreaselia/laravel-api-to-postman": "^2.3",
         "barryvdh/laravel-ide-helper": "^3.7",
         "fakerphp/faker": "^1.24",
         "laravel/boost": "^2.4",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
-        "andreaselia/laravel-api-to-postman": "^2.3",
         "laravel/pint": "^1.27",
         "laravel/sail": "^1.53",
         "mockery/mockery": "^1.6",

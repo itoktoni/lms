@@ -2,147 +2,225 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use App\Models\ContentType;
 use App\Models\ContentEntry;
-use App\Models\CustomField;
+use App\Models\ContentType;
+use Illuminate\Database\Seeder;
 
 class HomepageSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
-        $pageContentType = ContentType::where('slug', 'page')->first();
-        if (!$pageContentType) {
-            $this->command->error('Page content type not found.');
-            return;
-        }
-
-        $pageBuilderField = CustomField::where('name', 'page_builder')
-            ->where('content_type_id', $pageContentType->id)
-            ->first();
-
-        if (!$pageBuilderField) {
-            $this->command->error('Page Builder field not found.');
-            return;
-        }
-
-        // Create Homepage entry
-        $homepage = ContentEntry::firstOrCreate(
-            ['slug' => 'homepage'],
+        // ── 1. Create frontend_section content type ──
+        $sectionType = ContentType::firstOrCreate(
+            ['slug' => 'frontend_section'],
             [
-                'content_type_id' => $pageContentType->id,
-                'title' => 'Homepage',
-                'content' => '',
-                'excerpt' => 'Welcome to our website',
-                'status' => 'published',
-                'published_at' => now(),
-                'menu_order' => 0,
+                'name'       => 'Frontend Section',
+                'is_active'  => true,
+                'menu_icon'  => 'widgets',
             ]
         );
 
-        // Page Builder sections data
-        $pageBuilderData = [
-            // 1. Slider
-            [
-                '_layout' => 'slider',
-                'autoplay' => '1',
-                'dots' => '1',
-                'slides' => json_encode([
-                    [
-                        'image' => 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200',
-                        'title' => 'Welcome to Our Platform',
-                        'description' => 'Build amazing digital experiences with our powerful CMS tools.',
-                        'button_text' => 'Get Started',
-                        'button_url' => '/get-started',
-                    ],
-                    [
-                        'image' => 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200',
-                        'title' => 'Manage Your Content',
-                        'description' => 'Easy-to-use content management for teams of any size.',
-                        'button_text' => 'Learn More',
-                        'button_url' => '/about',
-                    ],
-                    [
-                        'image' => 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200',
-                        'title' => 'Scale With Confidence',
-                        'description' => 'Enterprise-grade solutions that grow with your business.',
-                        'button_text' => 'View Plans',
-                        'button_url' => '/pricing',
-                    ],
-                ]),
-            ],
+        // ── 2. Delete existing entries by slug (handles soft-deletes) ──
+        $allSlugs = array_merge(['homepage', 'slider', 'certifications', 'verification', 'services', 'cta', 'competency', 'news', 'clients', 'footer', 'hero', 'about', 'contact', 'cta-banner', 'footer-navigation', 'legal-compliance', 'search']);
+        ContentEntry::whereIn('slug', $allSlugs)->forceDelete();
+        $homepageType = ContentType::where('slug', 'homepage')->first();
+        if ($homepageType) {
+            ContentEntry::where('content_type_id', $homepageType->id)->forceDelete();
+        }
+        ContentEntry::where('content_type_id', $sectionType->id)->forceDelete();
 
-            // 2. Image Left/Right (left)
+        // ── 3. Create homepage content type ──
+        $homepageType = ContentType::firstOrCreate(
+            ['slug' => 'homepage'],
             [
-                '_layout' => 'image_left_right',
-                'image' => 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=800',
-                'title' => 'Powerful Content Management',
-                'description' => 'Our platform provides everything you need to create, manage, and publish content effortlessly. With flexible page builders and custom fields, you have full control over your website\'s content architecture.',
-                'position' => 'left',
-                'button_text' => 'Explore Features',
-                'button_url' => '/features',
-            ],
+                'name'       => 'Homepage',
+                'is_active'  => true,
+                'menu_icon'  => 'home',
+            ]
+        );
 
-            // 3. Image Left/Right (right)
+        // ── 4. Define section data ──
+        $sliderData = [
             [
-                '_layout' => 'image_left_right',
-                'image' => 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=800',
-                'title' => 'Built for Teams',
-                'description' => 'Collaborate seamlessly with role-based access control, content workflows, and real-time editing. Empower your entire team to contribute to your digital presence.',
-                'position' => 'right',
-                'button_text' => 'Start Collaborating',
-                'button_url' => '/signup',
+                'image'       => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBd8xKBdkjsLHWibHkNIx5Nn4N8Z-446sgDnskdWs7Rbio7ON1Zjmf1qg0xtT9v5g48WtqcAkljp642B287Sk0xjGOpqa7Zs1rD89wSum2TB0uMrzJKqt_Vd-gVdSSDHa5dLQGz9ecLgIRGTXFRALl0fEUilDx8phdo6z9fC6Z-_w3K1oDO0uFsG8lIdeohBqvI3FzuJyOJqpaFCkOdLibJR0guo1MSJuWIK7OYzoz96j3ra0ydC_cwaJYEWn2HZqJp83MWZnuigdZ1',
+                'text'        => '<strong>Presisi Mutlak untuk Standar Kesehatan Global.</strong> Kalibrasi terakreditasi untuk alat kesehatan vital di Indonesia.',
+                'button_text' => 'Mulai Sekarang',
+                'button_url'  => '/layanan',
             ],
-
-            // 4. CTA
             [
-                '_layout' => 'cta',
-                'title' => 'Ready to Get Started?',
-                'description' => 'Join thousands of teams already using our platform to build amazing websites. Start your free trial today — no credit card required.',
-                'button_text' => 'Start Free Trial',
-                'button_url' => '/signup',
-                'background_color' => '#2563eb',
-            ],
-
-            // 5. Footer
-            [
-                '_layout' => 'footer',
-                'company_name' => 'Your Company',
-                'description' => 'Building the future of content management. We help teams create and manage digital experiences at scale.',
-                'email' => 'hello@yourcompany.com',
-                'phone' => '+1 (555) 123-4567',
-                'address' => '123 Business Street, Suite 100, San Francisco, CA 94105',
-                'copyright' => '© ' . date('Y') . ' Your Company. All rights reserved.',
-                'facebook' => 'https://facebook.com/yourcompany',
-                'instagram' => 'https://instagram.com/yourcompany',
-                'twitter' => 'https://twitter.com/yourcompany',
+                'image'       => 'https://lh3.googleusercontent.com/aida-public/AB6AXuCiT2ICMT31yHvNTlw3DoKD-EtcQ8QSParinKwYZsDYy7LJyDVzi0SQbN-KuVBYsHG4RRuo68xFNAv-WMZM6mO33uvNUwOPMx_P3Wb9r8__3dXheQyf4626kp12aCig05lNhjbfJR97GoBSojdEpysX03xzIgBcDv7jyPuN_Fx_93m98JjfMU1zrXb2PhsftTvPbTOBj5q3WcJA2oiPAkXDwUCyEvl5UBjNdOGNIQOdqtd3tE-5LMoqameG9Xr2YzI4AdUulHQqYDj1',
+                'text'        => '<strong>Standar Nasional & Internasional.</strong> Memastikan setiap alat medis bekerja dalam batas toleransi yang presisi.',
+                'button_text' => 'Pelajari Lebih Lanjut',
+                'button_url'  => '/tentang-kami',
             ],
         ];
 
-        // Save meta directly via DB to avoid model mutator issues
-        $existing = DB::table('content_meta')
-            ->where('content_entry_id', $homepage->id)
-            ->where('custom_field_id', $pageBuilderField->id)
-            ->first();
+        $certificationsData = [
+            [
+                'title'       => 'KAN LK-002-IDN',
+                'description' => 'Akreditasi nasional untuk institusi pengujian fasilitas kesehatan sesuai standar nasional dan internasional.',
+                'image'       => 'https://lh3.googleusercontent.com/aida-public/AB6AXuAni7KlIuMfqfnEQ_xYG7xGURljqIBBhN1LZSLAetRSJWwY9fTZm2sjPZQcrynMPEjeJhf9PxYdTlcZfLo9BS0W5QTKEh4hprmUOag6MxXdivQL6qpl-ayH0Y_wSQNUizWjUNeR836PhR1DOnv3Ep0UAG61AQ1QA9_h_ZGhkgJ8cwZBjpv_DoeR8S6BzTwE6GxYlPdte8fRkoU6aS7W6F89XcG_4WfUA67cyD4HSp5Wqk8s3xtNDgcqsZzeb3_wIPV7iw3R5vOF5Vq5',
+            ],
+            [
+                'title'       => 'ISO 17025',
+                'description' => 'Standar kompetensi lembaga pengujian fasilitas kesehatan untuk memastikan ketelitian teknis dan mutu layanan.',
+                'image'       => 'https://lh3.googleusercontent.com/aida-public/AB6AXuCHXcQ4pYaxFlXnw4afuReAYyYozJTtqq1_xu7PIXXwz3jmwNQb8iFN1kpLHG_1XQL__NYC5-X5TOwNUMARBpCRByGF41PqvqkctH66qWwAqXtle339tKsYTEQIl-1GgN-3ABOFxeS4wQbxcm2mDmewwc6u31v9OLjgpnESB-mTu4kfD6t2MZ7U27kW4vNzsR6bMi0XYY-LJoF9z3pLH5LUd4ml7ya1b-snpleH-4RfKchIaPcnQ6MR5rHrC5AwarmqN0DP3ElTrma6',
+            ],
+            [
+                'title'       => 'Ketelitian Tinggi',
+                'description' => 'Ketelitian mutlak melalui standar yang tertraceability untuk setiap alat yang dikalibrasi.',
+                'image'       => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBpZmIBi2QvqRC46sGLZQP7BvqUcnWA_XbRqAONaeGEjT967DViGQ2s_kA2ZXKn_Bl0x6f9R7aoB0MH1LmaIkPepUH4iMGyFaMOy0DQyh0Tas5zKY3bwRga6GpRcZCryfwP3N993SsgQHc-iiDBP0Sr8jOhBNlVimtzXvZxzRM-cxDeEBSD9gV4hysMhutAZWwlerM01lWFkBgCaCJ4VtojG6eUT9ZMytCPaCocpgs4rQ9hvLhMpnkdjiX7g_M8HOiAYRUQiH-cCmJM',
+            ],
+        ];
 
-        if ($existing) {
-            DB::table('content_meta')
-                ->where('id', $existing->id)
-                ->update([
-                    'value' => json_encode($pageBuilderData),
-                    'updated_at' => now(),
-                ]);
-        } else {
-            DB::table('content_meta')->insert([
-                'content_entry_id' => $homepage->id,
-                'custom_field_id' => $pageBuilderField->id,
-                'value' => json_encode($pageBuilderData),
-                'created_at' => now(),
-                'updated_at' => now(),
+        $verificationData = [
+            [
+                'title'       => 'Portal Verifikasi Sertifikat',
+                'description' => 'Verifikasi keaslian sertifikat kalibrasi alat kesehatan Anda menggunakan database akreditasi kami yang terintegrasi.',
+                'button_text' => 'Verifikasi Sekarang',
+                'button_url'  => '/verifikasi',
+            ],
+        ];
+
+        $servicesData = [
+            [
+                'title'       => 'Kalibrasi Alat Kesehatan',
+                'description' => 'Pengukuran dan penyesuaian ketelitian alat kesehatan sesuai standar nasional dan internasional.',
+                'button_text' => 'Pelajari Lebih Lanjut',
+                'button_url'  => '/layanan/kalibrasi',
+            ],
+            [
+                'title'       => 'Inspeksi Preventive',
+                'description' => 'Pemeriksaan berkala untuk memastikan alat kesehatan berfungsi optimal dan aman digunakan.',
+                'button_text' => 'Pelajari Lebih Lanjut',
+                'button_url'  => '/layanan/inspeksi',
+            ],
+            [
+                'title'       => 'Konsultasi Teknis',
+                'description' => 'Bimbingan ahli untuk pengelolaan dan pemeliharaan alat kesehatan di fasilitas Anda.',
+                'button_text' => 'Pelajari Lebih Lanjut',
+                'button_url'  => '/layanan/konsultasi',
+            ],
+        ];
+
+        $ctaData = [
+            [
+                'title'        => 'Tingkatkan Keandalan Fasilitas Anda',
+                'description'  => 'Bekerja sama dengan ECM untuk audit teknis dan siklus kalibrasi yang menjamin ketersediaan alat dan ketelitian maksimal.',
+                'button_text'  => 'Konsultasi Sekarang',
+                'button_url'   => '/kontak',
+                'button2_text' => 'Lihat Katalog Layanan',
+                'button2_url'  => '/layanan',
+            ],
+        ];
+
+        $competencyData = [
+            [
+                'title'       => 'Tim Profesional Bersertifikat',
+                'description' => 'Didukung oleh engineer Metrology bersertifikat KAN dan ISO dengan pengalaman puluhan tahun.',
+                'icon'        => null,
+            ],
+            [
+                'title'       => 'Peralatan Kalibrasi Kelas Dunia',
+                'description' => 'Menggunakan standar referensi yang terkalibrasi hingga ketelitian 0.01% dengan traceability ke BIPM.',
+                'icon'        => null,
+            ],
+            [
+                'title'       => 'Jangkauan Luas & Respons Cepat',
+                'description' => 'Melayani seluruh wilayah Indonesia dengan jadwal fleksibel dan respons 24 jam untuk keadaan darurat.',
+                'icon'        => null,
+            ],
+            [
+                'title'       => 'Sertifikat Digital Terintegrasi',
+                'description' => 'Penerbitan sertifikat digital yang dapat diverifikasi secara online untuk keaslian dan status akreditasi.',
+                'icon'        => null,
+            ],
+        ];
+
+        $newsData = [
+            [
+                'title'       => 'Panduan Mutu Kalibrasi Alat Kesehatan 2024',
+                'description' => 'ECM merilis panduan terbaru untuk standar kalibrasi sesuai regulasi Kemenkes.',
+                'image'       => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBd8xKBdkjsLHWibHkNIx5Nn4N8Z-446sgDnskdWs7Rbio7ON1Zjmf1qg0xtT9v5g48WtqcAkljp642B287Sk0xjGOpqa7Zs1rD89wSum2TB0uMrzJKqt_Vd-gVdSSDHa5dLQGz9ecLgIRGTXFRALl0fEUilDx8phdo6z9fC6Z-_w3K1oDO0uFsG8lIdeohBqvI3FzuJyOJqpaFCkOdLibJR0guo1MSJuWIK7OYzoz96j3ra0ydC_cwaJYEWn2HZqJp83MWZnuigdZ1',
+                'url'         => '/berita/panduan-kalibrasi-2024',
+                'date'        => '2024',
+            ],
+            [
+                'title'       => 'Regulasi Terbaru: Pedoman Kemenkes 2024',
+                'description' => 'Bagaimana mandat baru untuk alat terapi mempengaruhi penyedia layanan kesehatan.',
+                'image'       => 'https://lh3.googleusercontent.com/aida-public/AB6AXuCiT2ICMT31yHvNTlw3DoKD-EtcQ8QSParinKwYZsDYy7LJyDVzi0SQbN-KuVBYsHG4RRuo68xFNAv-WMZM6mO33uvNUwOPMx_P3Wb9r8__3dXheQyf4626kp12aCig05lNhjbfJR97GoBSojdEpysX03xzIgBcDv7jyPuN_Fx_93m98JjfMU1zrXb2PhsftTvPbTOBj5q3WcJA2oiPAkXDwUCyEvl5UBjNdOGNIQOdqtd3tE-5LMoqameG9Xr2YzI4AdUulHQqYDj1',
+                'url'         => '/berita/regulasi-kemenkes-2024',
+                'date'        => '2024',
+            ],
+        ];
+
+        $clientsData = [
+            ['name' => 'National Hospital', 'material_icon' => 'apartment', 'icon' => null],
+            ['name' => 'BioMed Research Lab', 'material_icon' => 'science', 'icon' => null],
+            ['name' => "St. Mary's Medical", 'material_icon' => 'medical_services', 'icon' => null],
+            ['name' => 'Global Health Institute', 'material_icon' => 'public', 'icon' => null],
+            ['name' => 'Apex Diagnostics', 'material_icon' => 'biotech', 'icon' => null],
+            ['name' => 'Mayo Regional Clinic', 'material_icon' => 'local_hospital', 'icon' => null],
+            ['name' => 'Siloam Hospitals', 'material_icon' => 'biotech', 'icon' => null],
+            ['name' => 'Pondok Indah Group', 'material_icon' => 'science', 'icon' => null],
+            ['name' => 'RS Cipto', 'material_icon' => 'apartment', 'icon' => null],
+            ['name' => 'Medistra Hospital', 'material_icon' => 'health_and_safety', 'icon' => null],
+        ];
+
+        $footerData = [
+            [
+                'title'    => 'Bersama Membangun Standar Kesehatan Nasional',
+                'subtitle' => 'Partner Resmi Pemerintah untuk Akreditasi & Kalibrasi IPFK',
+            ],
+        ];
+
+        // ── 5. Create section entries with meta column ──
+        $allSections = [
+            'slider'        => $sliderData,
+            'certifications' => $certificationsData,
+            'verification'  => $verificationData,
+            'services'      => $servicesData,
+            'cta'           => $ctaData,
+            'competency'    => $competencyData,
+            'news'          => $newsData,
+            'clients'       => $clientsData,
+            'footer'        => $footerData,
+        ];
+
+        $order = 0;
+        foreach ($allSections as $slug => $data) {
+            ContentEntry::create([
+                'content_type_id' => $sectionType->id,
+                'title'           => ucfirst($slug),
+                'slug'            => $slug,
+                'status'          => 'published',
+                'menu_order'      => $order++,
+                'meta'            => ['section_data' => $data],
             ]);
         }
 
-        $this->command->info('Homepage created with ' . count($pageBuilderData) . ' sections: Slider, Image Left/Right (x2), CTA, Footer');
+        // ── 6. Create Homepage entry with page_builder referencing section slugs ──
+        $home = ContentEntry::create([
+            'content_type_id' => $homepageType->id,
+            'title'           => 'Homepage - ECM',
+            'slug'            => 'homepage',
+            'status'          => 'published',
+            'published_at'    => now(),
+            'menu_order'      => 0,
+        ]);
+
+        $home->setMeta('page_builder', [
+            ['_layout' => 'slider'],
+            ['_layout' => 'certifications'],
+            ['_layout' => 'verification'],
+            ['_layout' => 'services'],
+            ['_layout' => 'cta'],
+            ['_layout' => 'competency'],
+            ['_layout' => 'news'],
+            ['_layout' => 'clients'],
+            ['_layout' => 'footer'],
+        ]);
+
+        $this->command->info("Homepage created with 9 sections using frontend_section approach.");
     }
 }

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ContentEntry extends BaseModel
 {
-    use SoftDeletes;
+    // use SoftDeletes;
 
     protected $fillable = [
         'content_type_id',
@@ -47,6 +47,11 @@ class ContentEntry extends BaseModel
             'menu_order' => ['nullable', 'integer'],
         ];
     }
+
+    protected $attributes = [
+        'status' => 'draft',
+        'menu_order' => 0,
+    ];
 
     protected $casts = [
         'published_at' => 'datetime',
