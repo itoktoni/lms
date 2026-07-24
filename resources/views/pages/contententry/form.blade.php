@@ -860,7 +860,7 @@ $layoutColors = [
     @push('scripts')
         <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.3/tinymce.min.js" referrerpolicy="origin"></script>
         <script>
-            document.addEventListener('DOMContentLoaded', function() {
+            (function() {
                 var tries = 0;
                 var iv = setInterval(function() {
                     if (window.tinymce) {
@@ -870,7 +870,7 @@ $layoutColors = [
                         clearInterval(iv);
                     }
                 }, 150);
-            });
+            })();
         </script>
     @endpush
 </x-layouts::app>

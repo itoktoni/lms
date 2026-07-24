@@ -30,10 +30,14 @@ return [
         [
             'label' => 'CMS',
             'items' => [
-                ['route' => 'content-type.getTable', 'icon' => 'article', 'label' => 'Types'],
-                ['route' => 'custom-field.getTable', 'icon' => 'text_fields', 'label' => 'Custom Fields'],
-                ['route' => 'field-group.getTable', 'icon' => 'view_module', 'label' => 'Sections'],
-                ['route' => 'content-entry.getTable', 'icon' => 'edit_note', 'label' => 'Content'],
+                ['route' => 'cms-type.getTable', 'icon' => 'category', 'label' => 'Types'],
+                // ['route' => 'content-type.getTable', 'icon' => 'article', 'label' => 'Content Types'],
+                ['route' => 'field.getTable', 'icon' => 'account_tree', 'label' => 'Fields'],
+                // ['route' => 'custom-field.getTable', 'icon' => 'text_fields', 'label' => 'Custom Fields'],
+                // ['route' => 'field-group.getTable', 'icon' => 'view_agenda', 'label' => 'Field Groups'],
+                ['route' => 'section.getTable', 'icon' => 'view_module', 'label' => 'Sections'],
+                ['route' => 'content.getTable', 'icon' => 'library_books', 'label' => 'Content'],
+                // ['route' => 'content-entry.getTable', 'icon' => 'edit_note', 'label' => 'Entries'],
                 ['route' => 'category.getTable', 'icon' => 'category', 'label' => 'Categories'],
                 ['route' => 'tag.getTable', 'icon' => 'label', 'label' => 'Tags'],
                 ['route' => 'menu.getTable', 'icon' => 'menu', 'label' => 'Menus'],

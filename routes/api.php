@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Actions\PlanAction;
 use App\Http\Controllers\ActivityController;
@@ -9,6 +9,7 @@ use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\ChallengeHistoryController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\CompletedSkillController;
+use App\Http\Controllers\Api\CmsController;
 use App\Http\Controllers\ContentApprovalController;
 use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\EvaluationController;
@@ -37,6 +38,13 @@ Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
 Route::post('/webhook/payment', [PaymentWebhookController::class, 'handle'])->name('webhook.payment');
+
+// CMS API Routes
+Route::prefix('cms')->group(function () {
+    Route::get('/content/{content}', [CmsController::class, 'show']);
+    Route::get('/types/{type}/entries', [CmsController::class, 'indexByType']);
+    Route::get('/types/{type}/blueprint', [CmsController::class, 'getBlueprintSchema']);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/centrifugo/token', function (Request $request) {

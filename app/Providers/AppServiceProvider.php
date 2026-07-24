@@ -56,6 +56,11 @@ class AppServiceProvider extends ServiceProvider
             ?>';
         });
 
+        // CMS Helper Directives
+        Blade::directive('cmsField', function ($expression) {
+            return "<?php echo \\App\\Helpers\\CmsHelper::getField($expression); ?>";
+        });
+
     }
 
     protected function registerMacros(): void

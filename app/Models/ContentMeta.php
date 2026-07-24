@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ContentMeta extends BaseModel
 {
-    protected $table = 'content_meta';
+    protected $table = 'content_fields';
 
     protected $fillable = [
         'content_entry_id',

@@ -99,6 +99,11 @@ class User extends Authenticatable
         return $this->role === 'user';
     }
 
+    public function isEditor(): bool
+    {
+        return $this->role === 'editor';
+    }
+
     public function komisi(): int
     {
         $earned = Affiliate::where('affiliate_id_user', $this->id)
