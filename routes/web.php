@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/', [\App\Http\Controllers\PublicController::class, 'index'])->name('home');
+Route::get('/api/content/{slug?}', [\App\Http\Controllers\PublicController::class, 'api'])->name('api.content');
 
 Route::middleware('auth')->post('/centrifugo/token', function (Request $request) {
     if (!config('langkahkecil.notification_enable')) {
@@ -35,19 +36,15 @@ Route::middleware(['auth', 'verified', 'access'])->group(function () {
 
     // CMS Routes
     Route::auto('/cms/type', 'Cms\TypeController', ['name' => 'cms-type']);
-    Route::auto('/cms/content-type', 'Cms\ContentTypeController', ['name' => 'content-type']);
     Route::auto('/cms/field', 'Cms\FieldController', ['name' => 'field']);
-    Route::auto('/cms/custom-field', 'Cms\CustomFieldController', ['name' => 'custom-field']);
-    Route::auto('/cms/field-group', 'Cms\FieldGroupController', ['name' => 'field-group']);
     Route::auto('/cms/section', 'Cms\SectionController', ['name' => 'section']);
     Route::auto('/cms/content', 'Cms\ContentController', ['name' => 'content']);
-    Route::auto('/cms/content-entry', 'Cms\ContentEntryController', ['name' => 'content-entry']);
     Route::auto('/cms/category', 'Cms\CategoryController', ['name' => 'category']);
     Route::auto('/cms/tag', 'Cms\TagController', ['name' => 'tag']);
     Route::auto('/cms/menu', 'Cms\MenuController', ['name' => 'menu']);
 
     // Section HTML API (AJAX section loading)
-    Route::get('api/section/{section}/html', [\App\Http\Controllers\Cms\ContentController::class, 'getSectionHtml'])->name('api.section.html');
+    Route::get('/cms/content-entry/field-group-html/{section}', [\App\Http\Controllers\Cms\ContentController::class, 'getSectionHtml'])->name('cms.section.html');
 
     // Media API Routes
     Route::prefix('api/media')->group(function () {

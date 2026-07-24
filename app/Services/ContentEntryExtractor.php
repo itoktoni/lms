@@ -2,21 +2,23 @@
 
 namespace App\Services;
 
-use App\Models\ContentEntry;
+use App\Models\Content;
 use App\Models\CustomField;
+use App\Models\Type;
 use App\Models\FieldGroup;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class ContentEntryExtractor
 {
-    public static function extract(ContentEntry $entry): array
+    // ponytail: ContentEntry model deleted — now uses Content model directly.
+    // contentMeta relationship replaced with direct DB queries on content_fields.
+    public static function extract(Content $entry): array
     {
         $entry->loadMissing([
-            'contentMeta.customField',
             'categories',
             'tags',
-            'contentType',
-            'contentType.fieldGroups',
+            'type',
         ]);
 
         $categories = $entry->categories->map(fn($c) => [
@@ -31,37 +33,37 @@ class ContentEntryExtractor
             'slug' => $t->slug,
         ])->toArray();
 
+        $contentFields = DB::table('content_fields')
+            ->where('content_entry_id', $entry->id)
+            ->get();
+
         $metaByFieldId = [];
-        foreach ($entry->contentMeta as $meta) {
+        foreach ($contentFields as $meta) {
             if ($meta->custom_field_id) {
                 $metaByFieldId[$meta->custom_field_id] = $meta;
             }
         }
 
-        $fieldById = [];
-        foreach ($entry->contentMeta as $meta) {
-            if ($meta->customField && $meta->customField->id) {
-                $fieldById[$meta->customField->id] = $meta->customField;
-            }
-        }
+        $fieldIds = $contentFields->pluck('custom_field_id')->unique()->filter()->toArray();
+        $fields = CustomField::whereIn('id', $fieldIds)->get()->keyBy('id');
 
-        $activeFieldGroupIds = $entry->meta['_active_field_groups'] ?? [];
+        $activeSectionIds = $entry->meta['_active_field_groups'] ?? [];
 
-        $fieldGroupMap = [];
-        $fieldIdsByGroup = [];
-        if ($entry->contentType && $entry->contentType->fieldGroups->isNotEmpty()) {
-            foreach ($entry->contentType->fieldGroups as $group) {
-                $fieldGroupMap[$group->id] = $group->name;
-                $fieldIdsByGroup[$group->id] = $group->field_ids ?? [];
+        $sectionMap = [];
+        $fieldIdsBySection = [];
+        if ($entry->type && $entry->type->sections->isNotEmpty()) {
+            foreach ($entry->type->sections as $section) {
+                $sectionMap[$section->id] = $section->name;
+                $fieldIdsBySection[$section->id] = $section->field_ids ?? [];
             }
         }
 
         $sections = [];
-        $activeGroups = array_values(array_intersect($activeFieldGroupIds, array_keys($fieldGroupMap)));
-        foreach ($activeGroups as $groupId) {
-            $groupName = $fieldGroupMap[$groupId];
-            $orderedFieldIds = $fieldIdsByGroup[$groupId];
-            $sections[$groupName] = [];
+        $activeSections = array_values(array_intersect($activeSectionIds, array_keys($sectionMap)));
+        foreach ($activeSections as $sectionId) {
+            $sectionName = $sectionMap[$sectionId];
+            $orderedFieldIds = $fieldIdsBySection[$sectionId];
+            $sections[$sectionName] = [];
 
             foreach ($orderedFieldIds as $fieldId) {
                 $meta = $metaByFieldId[$fieldId] ?? null;
@@ -69,7 +71,7 @@ class ContentEntryExtractor
                     continue;
                 }
 
-                $field = $fieldById[$fieldId] ?? null;
+                $field = $fields->get($fieldId);
                 if (!$field) {
                     continue;
                 }
@@ -80,7 +82,7 @@ class ContentEntryExtractor
                     $value = json_decode($value, true) ?: [];
                 }
 
-                $sections[$groupName][$field->name] = $value;
+                $sections[$sectionName][$field->name] = $value;
             }
         }
 
@@ -90,10 +92,10 @@ class ContentEntryExtractor
             'slug' => $entry->slug,
             'status' => $entry->status,
             'content_type_id' => $entry->content_type_id,
-            'content_type' => $entry->contentType ? [
-                'id' => $entry->contentType->id,
-                'name' => $entry->contentType->name,
-                'slug' => $entry->contentType->slug,
+            'content_type' => $entry->type ? [
+                'id' => $entry->type->id,
+                'name' => $entry->type->name,
+                'slug' => $entry->type->slug,
             ] : null,
             'excerpt' => $entry->excerpt,
             'content' => $entry->content,

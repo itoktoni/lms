@@ -4,14 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Content extends BaseModel
 {
     use SoftDeletes;
 
     protected $fillable = [
-        "type_id",
+        "content_type_id",
         "title",
         "slug",
         "content",
@@ -62,11 +61,24 @@ class Content extends BaseModel
         return $this->belongsToMany(Tag::class, 'content_entry_tag', 'content_entry_id', 'tag_id');
     }
 
-    public function contentFields(): HasMany
+    public function rules(): array
     {
-        return $this->hasMany(ContentField::class, "content_entry_id");
+        return [
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255'],
+            'content' => ['nullable', 'string'],
+            'excerpt' => ['nullable', 'string'],
+            'status' => ['nullable', 'string', 'max:50'],
+            'content_type_id' => ['nullable', 'integer'],
+            'author_id' => ['nullable', 'integer'],
+            'featured_image' => ['nullable', 'string', 'max:255'],
+            'menu_order' => ['nullable', 'integer'],
+            'meta' => ['nullable', 'array'],
+        ];
     }
 
+    // ponytail: ContentField model deleted — querying content_fields table directly.
+    // If a proper ContentField model is recreated later, swap back to Eloquent.
     public function getMeta($fieldName)
     {
         $field = Field::where("name", $fieldName)->first();
@@ -75,7 +87,10 @@ class Content extends BaseModel
             return null;
         }
 
-        $meta = $this->contentFields()->where("custom_field_id", $field->id)->first();
+        $meta = \Illuminate\Support\Facades\DB::table('content_fields')
+            ->where('content_entry_id', $this->id)
+            ->where('custom_field_id', $field->id)
+            ->first();
 
         return $meta ? $meta->value : $field->default_value;
     }

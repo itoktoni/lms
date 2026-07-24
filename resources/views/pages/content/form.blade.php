@@ -23,11 +23,11 @@ $fieldGroups = $contentType
 
 
 // Determine active field groups (sections)
-// If _active_sections key exists in meta (even as empty array), it means user has explicitly managed sections.
+// If _active_field_groups key exists in meta (even as empty array), it means user has explicitly managed sections.
 // Only auto-detect from meta values if the key has NEVER been set (brand new entry, never saved with this feature).
-$hasExplicitActiveGroups = array_key_exists('_active_sections', $model->meta ?? []);
+$hasExplicitActiveGroups = array_key_exists('_active_field_groups', $model->meta ?? []);
 
-$activeFieldGroups = $model->meta['_active_sections'] ?? [];
+$activeFieldGroups = $model->meta['_active_field_groups'] ?? [];
 $requestedGroups = (array) request('add_field_group', []);
 if (!empty($requestedGroups)) {
     $activeFieldGroups = array_merge($activeFieldGroups, $requestedGroups);
@@ -346,7 +346,7 @@ $layoutColors = [
             }
 
             try {
-                var res = await fetch('/api/field-group/' + groupId + '/html', {
+                var res = await fetch('/cms/content-entry/field-group-html/' + groupId, {
                     credentials: 'same-origin',
                     headers: {
                         'Accept': 'application/json',

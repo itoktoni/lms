@@ -36,7 +36,7 @@
                     <x-table-action :model="$model" :id="$table->field_primary" />
                     <td>{{ $table->title }}</td>
                     <td>{{ $table->slug }}</td>
-                    <td>{{ $table->contentType->name ?? '-' }}</td>
+                    <td>{{ $table->type->name ?? '-' }}</td>
                     <td>
                         @if($table->status === 'published')
                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Published</span>
@@ -56,7 +56,7 @@
                     @foreach($data as $table)
                     <x-table-mobile-item :id="$table->field_primary">
                         <x-table-mobile-header title="{{ $table->title }}" />
-                        <x-table-mobile-text :text="$table->contentType->name ?? '-'" size="sm" color="primary" />
+                        <x-table-mobile-text :text="$table->type->name ?? '-'" size="sm" color="primary" />
                         <x-table-mobile-text :text="$table->status" size="sm" />
                         <x-table-mobile-footer :label="$table->field_primary">
                             <x-table-action :model="$model" :id="$table->field_primary" />

@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\ContentEntry;
+use App\Models\Content;
 use App\Models\CustomField;
 
 class ContainerRenderer
@@ -10,7 +10,7 @@ class ContainerRenderer
     /**
      * Render all container sections for a content entry.
      */
-    public static function render(ContentEntry $entry, string $containerFieldName = 'page_builder'): string
+    public static function render(Content $entry, string $containerFieldName = 'page_builder'): string
     {
         $containerField = CustomField::where('name', $containerFieldName)
             ->where(function ($q) {

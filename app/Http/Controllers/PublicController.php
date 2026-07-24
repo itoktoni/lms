@@ -2,20 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ContentEntry;
-use App\Models\ContentType;
+use App\Models\Content;
+use App\Models\Type;
 use App\Models\Menu;
 use App\Services\ContentEntryExtractor;
 use Illuminate\Http\Request;
 
 class PublicController extends Controller
 {
+    public function api($slug = null)
+    {
+        $query = Content::with('type')->where('status', 'published');
+
+        if ($slug) {
+            $entry = (clone $query)->where('slug', $slug)->firstOrFail();
+        } else {
+            $entry = (clone $query)->whereHas('type', fn($q) => $q->whereIn('slug', ['homepage', 'page']))
+                ->where('slug', 'homepage')
+                ->firstOrFail();
+        }
+
+        return response()->json(ContentEntryExtractor::extract($entry));
+    }
+
     public function index()
     {
         $menu = Menu::getByLocation('main');
-        $contentTypes = ContentType::where('is_active', true)->get();
+        $contentTypes = Type::where('is_active', true)->get();
 
-        $homeEntry = ContentEntry::with(['contentMeta.customField', 'contentType'])->whereHas('contentType', function ($q) {
+        $homeEntry = Content::with('type')->whereHas('type', function ($q) {
             $q->whereIn('slug', ['homepage', 'page']);
         })
             ->where('slug', 'homepage')
@@ -34,7 +49,7 @@ class PublicController extends Controller
 
     public function page($slug)
     {
-        $entry = ContentEntry::with('contentType')->whereHas('contentType', function ($q) {
+        $entry = Content::with('type')->whereHas('type', function ($q) {
             $q->where('slug', 'page');
         })
             ->where('slug', $slug)
@@ -48,7 +63,7 @@ class PublicController extends Controller
 
     public function blog()
     {
-        $posts = ContentEntry::with('contentType')->whereHas('contentType', function ($q) {
+        $posts = Content::with('type')->whereHas('type', function ($q) {
             $q->where('slug', 'post');
         })
             ->where('status', 'published')
@@ -62,7 +77,7 @@ class PublicController extends Controller
 
     public function post($slug)
     {
-        $post = ContentEntry::with('contentType')->whereHas('contentType', function ($q) {
+        $post = Content::with('type')->whereHas('type', function ($q) {
             $q->where('slug', 'post');
         })
             ->where('slug', $slug)
@@ -78,7 +93,7 @@ class PublicController extends Controller
     {
         $category = \App\Models\Category::where('slug', $slug)->firstOrFail();
 
-        $posts = ContentEntry::with('contentType')->whereHas('contentType', function ($q) {
+        $posts = Content::with('type')->whereHas('type', function ($q) {
             $q->where('slug', 'post');
         })
             ->where('status', 'published')
@@ -98,7 +113,7 @@ class PublicController extends Controller
     {
         $tag = \App\Models\Tag::where('slug', $slug)->firstOrFail();
 
-        $posts = ContentEntry::with('contentType')->whereHas('contentType', function ($q) {
+        $posts = Content::with('type')->whereHas('type', function ($q) {
             $q->where('slug', 'post');
         })
             ->where('status', 'published')

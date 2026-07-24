@@ -46,9 +46,10 @@ class Section extends BaseModel
             return collect();
         }
 
-        return Field::with("children")->whereIn("id", $this->field_ids)
-            ->orderByRaw("FIELD(id, " . implode(",", $this->field_ids) . ")")
-            ->get();
+        $fields = Field::with("children")->whereIn("id", $this->field_ids)->get();
+        // ponytail: collection sort avoids DB-specific FIELD() — swap to DB sort if perf matters
+        $ids = array_flip($this->field_ids);
+        return $fields->sortBy(fn($f) => $ids[$f->id] ?? PHP_INT_MAX)->values();
     }
 
     public function getJsonSchema(): array

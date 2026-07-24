@@ -1,4 +1,4 @@
-<?php /** @var App\Models\ContentType $table */ ?>
+<?php /** @var App\Models\Type $table */ ?>
 
 <x-layouts::app>
     <x-breadcrumb :items="[['url' => '/dashboard', 'label' => 'Home'], ['url' => '', 'label' => 'Types']]" />

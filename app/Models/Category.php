@@ -33,9 +33,10 @@ class Category extends BaseModel
         return $this->hasMany(Category::class, 'parent_id');
     }
 
+    // ponytail: ContentEntry model deleted — using Content with the shared pivot table.
     public function entries(): BelongsToMany
     {
-        return $this->belongsToMany(ContentEntry::class);
+        return $this->belongsToMany(Content::class);
     }
 
     public function rules(): array

@@ -22,9 +22,10 @@ class Tag extends BaseModel
         return 'name';
     }
 
+    // ponytail: ContentEntry model deleted — using Content with the shared pivot table.
     public function entries(): BelongsToMany
     {
-        return $this->belongsToMany(ContentEntry::class);
+        return $this->belongsToMany(Content::class);
     }
 
     public function rules(): array

@@ -4,7 +4,7 @@ $allMeta = $model->exists ? $model->getAllMeta() : [];
 // Also load container field meta directly (not in field groups)
 $containerMetaValues = [];
 if ($model->exists) {
-    $containerMetaRows = \Illuminate\Support\Facades\DB::table('content_meta')
+    $containerMetaRows = \Illuminate\Support\Facades\DB::table('content_fields')
         ->where('content_entry_id', $model->id)
         ->get();
     foreach ($containerMetaRows as $row) {
@@ -14,7 +14,7 @@ if ($model->exists) {
 
 // Determine content type
 $contentTypeId = old('content_type_id', $model->content_type_id ?? request('content_type_id'));
-$contentType = $contentTypeId ? \App\Models\ContentType::find($contentTypeId) : null;
+$contentType = $contentTypeId ? \App\Models\Type::find($contentTypeId) : null;
 
 // Load field groups for the selected content type
 $fieldGroups = $contentType
@@ -345,7 +345,7 @@ $layoutColors = [
             }
 
             try {
-                var res = await fetch('/api/field-group/' + groupId + '/html', {
+                var res = await fetch('/cms/content-entry/field-group-html/' + groupId, {
                     credentials: 'same-origin',
                     headers: {
                         'Accept': 'application/json',
