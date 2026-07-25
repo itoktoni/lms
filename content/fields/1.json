@@ -1,0 +1,10 @@
+{
+    "id": 1,
+    "name": "slider",
+    "label": "slider",
+    "type": "container",
+    "is_required": true,
+    "sort_order": 0,
+    "created_at": "2026-07-24T17:26:47.000000Z",
+    "updated_at": "2026-07-24T17:42:37.000000Z"
+}

@@ -2,25 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Schema\Blueprint;
+use Orbit\Concerns\Orbital;
 
 class Field extends BaseModel
 {
-    use SoftDeletes;
-
-    protected static function booted(): void
-    {
-        static::creating(function (self $model) {
-            $model->sort_order = $model->sort_order ?? 0;
-        });
-    }
+    use Orbital;
 
     protected $fillable = [
         "name", "label", "type", "config", "rules", "is_required",
         "default_value", "sort_order", "parent_id", "mode", "min", "max",
-        "collapsed", "sortable", "cloneable", "layouts", "type_id"
+        "collapsed", "sortable", "cloneable", "layouts", "type_id",
     ];
 
     protected $casts = [
@@ -28,16 +22,75 @@ class Field extends BaseModel
         "rules" => "array",
         "is_required" => "boolean",
         "layouts" => "array",
+        "sort_order" => "integer",
+        "min" => "integer",
+        "max" => "integer",
+        "collapsed" => "boolean",
+        "sortable" => "boolean",
+        "cloneable" => "boolean",
     ];
 
     protected $attributes = [
         "sort_order" => 0,
         "is_required" => false,
+        "mode" => "multiple",
     ];
 
     public static $sortColumns = ["name", "label", "type", "is_required", "mode"];
     public static $filterColumns = ["name", "label", "type", "mode"];
-    public static function field_name(): string { return "label"; }
+
+    public static function field_name(): string
+    {
+        return "label";
+    }
+
+    public function rules(): array
+    {
+        return [
+            'label' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'type' => ['nullable', 'string'],
+            'default_value' => ['nullable', 'string'],
+            'is_required' => ['nullable'],
+            'sort_order' => ['nullable', 'integer'],
+            'config_options' => ['nullable', 'string'],
+            'children' => ['nullable', 'array'],
+            'children.*.label' => ['nullable', 'string'],
+            'children.*.name' => ['nullable', 'string'],
+            'children.*.type' => ['nullable', 'string'],
+            'children.*.is_required' => ['nullable'],
+            'children.*.sort_order' => ['nullable', 'integer'],
+            'children.*.id' => ['nullable', 'integer'],
+            'children.*.children' => ['nullable', 'array'],
+        ];
+    }
+
+    public static function schema(Blueprint $table): void
+    {
+        $table->id();
+        $table->string('name');
+        $table->string('label')->nullable();
+        $table->string('type')->nullable();
+        $table->json('config')->nullable();
+        $table->json('rules')->nullable();
+        $table->boolean('is_required')->default(false);
+        $table->text('default_value')->nullable();
+        $table->integer('sort_order')->default(0);
+        $table->unsignedBigInteger('parent_id')->nullable();
+        $table->string('mode')->nullable();
+        $table->integer('min')->nullable();
+        $table->integer('max')->nullable();
+        $table->boolean('collapsed')->nullable();
+        $table->boolean('sortable')->nullable();
+        $table->boolean('cloneable')->nullable();
+        $table->json('layouts')->nullable();
+        $table->unsignedBigInteger('type_id')->nullable();
+    }
+
+    public static function getOrbitalDriver(): string
+    {
+        return 'json';
+    }
 
     public function parent(): BelongsTo
     {
@@ -79,7 +132,7 @@ class Field extends BaseModel
 
     public function isContainerType(): bool
     {
-        return !empty($this->mode) && in_array($this->mode, self::getContainerModes());
+        return ! empty($this->mode) && in_array($this->mode, self::getContainerModes());
     }
 
     public function getLayouts(): array
@@ -99,11 +152,11 @@ class Field extends BaseModel
             $schema["required"] = true;
         }
 
-        if (!empty($this->rules)) {
+        if (! empty($this->rules)) {
             $schema["rules"] = $this->rules;
         }
 
-        if ($this->type === "select" && !empty($this->config["options"])) {
+        if ($this->type === "select" && ! empty($this->config["options"])) {
             $schema["options"] = $this->config["options"];
         }
 
@@ -118,7 +171,7 @@ class Field extends BaseModel
         }
 
         if ($this->isContainerType() && $this->children->isNotEmpty()) {
-            $schema["fields"] = $this->children->map(fn($child) => $child->getJsonSchema())->toArray();
+            $schema["fields"] = $this->children->map(fn ($child) => $child->getJsonSchema())->toArray();
         }
 
         return $schema;

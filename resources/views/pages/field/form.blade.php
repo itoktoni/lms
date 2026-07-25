@@ -20,7 +20,7 @@ $isEdit = isset($model) && $model->exists;
         </x-card>
 
         {{-- Container Child Fields (shown when type = container) --}}
-        <x-card label="Container Child Fields" class="mt-5" id="container-settings" style="display: {{ $model->type === 'container' ? 'block' : 'none' }}">
+        <x-card label="Container Child Fields" class="mt-5" id="container-settings" style="display: {{ ($model->type ?? '') === 'container' ? 'block' : 'none' }}">
             <div class="col-span-12" id="root-child-fields">
                 <div id="children-root" class="space-y-2"></div>
                 <div id="children-empty-root" class="text-center py-6 text-gray-400 text-sm">
@@ -37,10 +37,10 @@ $isEdit = isset($model) && $model->exists;
         </x-card>
 
         {{-- Config Options (for select, radio, checkbox types) --}}
-        <x-card label="Options Config" id="options-config" style="display: {{ in_array($model->type, ['select','radio','checkbox','button_group']) ? 'block' : 'none' }}">
+        <x-card label="Options Config" id="options-config" style="display: {{ in_array($model->type ?? '', ['select','radio','checkbox','button_group']) ? 'block' : 'none' }}">
             <div class="col-span-12">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Options (one per line, format: <code>value : Label</code>)</label>
-                <textarea name="config_options" rows="5" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm font-mono" placeholder="option1 : Option 1&#10;option2 : Option 2&#10;option3 : Option 3">{{ $model->config['options'] ?? '' }}</textarea>
+                <textarea name="config_options" rows="5" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm font-mono" placeholder="option1 : Option 1&#10;option2 : Option 2&#10;option3 : Option 3">{{ is_array($model->config ?? null) ? ($model->config['options'] ?? '') : '' }}</textarea>
             </div>
         </x-card>
 
@@ -51,7 +51,6 @@ $isEdit = isset($model) && $model->exists;
         var typeOptions = @json($typeOptions);
         var fieldCounters = {};
 
-        // Build path for nested children: children[2][children][0][children]
         function getPath(parentId) {
             if (parentId === 'root') return 'children';
             var indices = [];
@@ -147,7 +146,6 @@ $isEdit = isset($model) && $model->exists;
             var html = buildFieldHtml(parentId, idx, uid, null);
             container.insertAdjacentHTML('beforeend', html);
 
-            // Auto-fill name from label
             var newItem = container.lastElementChild;
             var labelInput = newItem.querySelector('input[name$="[label]"]');
             var nameInput = newItem.querySelector('input[name$="[name]"]');
@@ -201,7 +199,6 @@ $isEdit = isset($model) && $model->exists;
                 var html = buildFieldHtml(parentId, idx, uid, child);
                 container.insertAdjacentHTML('beforeend', html);
 
-                // Auto-fill name from label
                 var newItem = container.lastElementChild;
                 var labelInput = newItem.querySelector('input[name$="[label]"]');
                 var nameInput = newItem.querySelector('input[name$="[name]"]');
@@ -209,14 +206,12 @@ $isEdit = isset($model) && $model->exists;
                     nameInput.value = this.value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
                 });
 
-                // Recursively load nested children
                 if (child.children && child.children.length > 0) {
                     loadExistingChildren(uid, child.children);
                 }
             });
         }
 
-        // Toggle container settings on type change
         document.addEventListener('DOMContentLoaded', function() {
             var typeSelect = document.querySelector('select[name="type"]');
             var containerSettings = document.getElementById('container-settings');
@@ -231,28 +226,8 @@ $isEdit = isset($model) && $model->exists;
             typeSelect.addEventListener('change', updateVisibility);
             updateVisibility();
 
-            // Load existing children data
-            @if($isEdit && $model->type === 'container')
-                @php
-                    // Use closure to avoid redeclaration issues
-                    $buildChildTree = function($children) use (&$buildChildTree) {
-                        $result = [];
-                        foreach ($children->sortBy('sort_order') as $c) {
-                            $result[] = [
-                                'id' => $c->id,
-                                'label' => $c->label,
-                                'name' => $c->name,
-                                'type' => $c->type,
-                                'is_required' => (bool) $c->is_required,
-                                'sort_order' => $c->sort_order,
-                                'children' => $c->relationLoaded('children') ? $buildChildTree($c->children) : [],
-                            ];
-                        }
-                        return $result;
-                    };
-                    $existingChildren = $buildChildTree($model->children);
-                @endphp
-                var existingChildren = {!! json_encode($existingChildren) !!};
+            @if($isEdit && ($model->type ?? '') === 'container')
+                var existingChildren = {!! $existingChildrenJson ?? '[]' !!};
                 console.log('Loading existing children:', existingChildren);
                 if (existingChildren && existingChildren.length > 0) {
                     loadExistingChildren('root', existingChildren);
@@ -261,4 +236,3 @@ $isEdit = isset($model) && $model->exists;
         });
     </script>
 </x-layouts::app>
-

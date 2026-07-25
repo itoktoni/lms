@@ -44,7 +44,7 @@ Route::middleware(['auth', 'verified', 'access'])->group(function () {
     Route::auto('/cms/menu', 'Cms\MenuController', ['name' => 'menu']);
 
     // Section HTML API (AJAX section loading)
-    Route::get('/cms/content-entry/field-group-html/{section}', [\App\Http\Controllers\Cms\ContentController::class, 'getSectionHtml'])->name('cms.section.html');
+    Route::get('/cms/content-entry/field-group-html/{id}', [\App\Http\Controllers\Cms\ContentController::class, 'getSectionHtml'])->name('cms.section.html');
 
     // Media API Routes
     Route::prefix('api/media')->group(function () {

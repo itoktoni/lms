@@ -1,30 +1,65 @@
 <?php
 $allMeta = $model->exists ? $model->getAllMeta() : [];
 
-// Also load container field meta directly (not in field groups)
-$containerMetaValues = [];
-if ($model->exists) {
-    $containerMetaRows = \Illuminate\Support\Facades\DB::table('content_fields')
-        ->where('content_entry_id', $model->id)
-        ->get();
-    foreach ($containerMetaRows as $row) {
-        $containerMetaValues[$row->custom_field_id] = $row->value;
-    }
-}
+// ponytail: container meta is now stored in $model->meta array
 
 // Determine content type
 $contentTypeId = old('content_type_id', $model->content_type_id ?? request('content_type_id'));
-$contentType = $contentTypeId ? \App\Models\Type::find($contentTypeId) : null;
 
-// Load field groups for the selected content type
-$fieldGroups = $contentType
-    ? $contentType->fieldGroups()->where('is_active', true)->orderBy('sort_order')->get()
-    : collect();
+// Look up content type from JSON
+$contentType = null;
+if ($contentTypeId) {
+    foreach ($allTypes as $t) {
+        if (($t['id'] ?? null) == $contentTypeId) { $contentType = (object) $t; break; }
+    }
+}
 
+// Pre-build children tree for all fields (for container/repeater nested rendering)
+$fieldChildren = [];
+foreach ($allFields as $f) {
+    $pid = $f['parent_id'] ?? null;
+    if ($pid) {
+        $fieldChildren[$pid][] = $f;
+    }
+}
+$buildFieldChildren = function($parentId) use (&$buildFieldChildren, $fieldChildren) {
+    $result = collect();
+    $kids = $fieldChildren[$parentId] ?? [];
+    usort($kids, fn($a, $b) => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+    foreach ($kids as $k) {
+        $child = (object) $k;
+        $child->children = $buildFieldChildren($k['id']);
+        $result->push($child);
+    }
+    return $result;
+};
+$enrichField = function($field) use (&$enrichField, &$buildFieldChildren) {
+    $field->children = $buildFieldChildren($field->id);
+    return $field;
+};
+
+// Load field groups for the selected content type from JSON
+$fieldGroups = collect();
+if ($contentType) {
+    $filtered = array_filter($allSections, fn($s) => ($s['content_type_id'] ?? null) == $contentTypeId && !empty($s['is_active']));
+    usort($filtered, fn($a, $b) => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+    $fieldGroups = collect(array_values($filtered))->map(function($s) use ($allFields, $enrichField) {
+        $g = (object) $s;
+        $g->field_ids = $g->field_ids ?? [];
+        $g->fields = collect();
+        foreach ($g->field_ids as $fid) {
+            foreach ($allFields as $f) {
+                if (($f['id'] ?? null) == $fid) {
+                    $g->fields->push($enrichField((object) $f));
+                    break;
+                }
+            }
+        }
+        return $g;
+    });
+}
 
 // Determine active field groups (sections)
-// If _active_field_groups key exists in meta (even as empty array), it means user has explicitly managed sections.
-// Only auto-detect from meta values if the key has NEVER been set (brand new entry, never saved with this feature).
 $hasExplicitActiveGroups = array_key_exists('_active_field_groups', $model->meta ?? []);
 
 $activeFieldGroups = $model->meta['_active_field_groups'] ?? [];
@@ -32,7 +67,6 @@ $requestedGroups = (array) request('add_field_group', []);
 if (!empty($requestedGroups)) {
     $activeFieldGroups = array_merge($activeFieldGroups, $requestedGroups);
 }
-// Only auto-detect on brand new entries that have never had sections explicitly managed
 if ($model->exists && empty($activeFieldGroups) && !$hasExplicitActiveGroups) {
     foreach ($fieldGroups as $group) {
         foreach ($group->fields as $field) {
@@ -47,18 +81,14 @@ if ($model->exists && empty($activeFieldGroups) && !$hasExplicitActiveGroups) {
 }
 $activeFieldGroups = array_map('intval', $activeFieldGroups);
 $activeGroups = $fieldGroups->whereIn('id', $activeFieldGroups)->values();
-// Preserve explicit order from meta
 if (!empty($activeFieldGroups)) {
     $activeGroups = $activeGroups->sortBy(function ($group) use ($activeFieldGroups) {
         return array_search($group->id, $activeFieldGroups);
     })->values();
 }
 
-$categories = \App\Models\Category::pluck('name', 'id');
-$tags = \App\Models\Tag::pluck('name', 'id');
-$contentTypes = \App\Models\Type::orderBy('name')->pluck('name', 'id');
-$selectedCategories = old('category_ids', $model->exists ? $model->categories->pluck('id')->toArray() : []);
-$selectedTags = old('tag_ids', $model->exists ? $model->tags->pluck('id')->toArray() : []);
+$selectedCategories = old('category_ids', $model->category_ids ?? []);
+$selectedTags = old('tag_ids', $model->tag_ids ?? []);
 
 // Layout icons
 $layoutIcons = [
@@ -743,7 +773,7 @@ $layoutColors = [
             }
         }
 
-        // Add a repeater item for server-rendered multiple containers (clones last item or empty template)
+        // Add a repeater item for server-rendered multiple containers (always uses template for clean empty item)
         function addRepeaterItemFromServer(fieldName) {
             var container = document.getElementById('repeater-items-' + fieldName);
             var emptyState = document.getElementById('repeater-empty-' + fieldName);
@@ -751,40 +781,49 @@ $layoutColors = [
 
             if (emptyState) emptyState.classList.add('hidden');
 
-            var lastItem = container.querySelector('.repeater-item:last-of-type');
-            var newItem;
-            if (lastItem) {
-                newItem = lastItem.cloneNode(true);
-                // Update all name attributes with new index
-                var itemIdx = container.querySelectorAll('.repeater-item').length;
-                newItem.querySelectorAll('[name]').forEach(function(input) {
-                    input.name = input.name.replace(/\[(\d+)\]/, function(match, p1) {
-                        return '[' + itemIdx + ']';
-                    });
-                    input.value = input.type === 'checkbox' || input.type === 'radio' ? input.checked : '';
-                    if (input.tagName === 'TEXTAREA') input.value = '';
-                });
-                newItem.querySelectorAll('[data-index]').forEach(function(el) {
-                    el.dataset.index = itemIdx;
-                });
-                newItem.querySelectorAll('.text-xs.text-gray-400.font-medium').forEach(function(el) {
-                    el.textContent = '#' + (itemIdx + 1);
-                });
-            } else {
-                // Clone from the hidden template for a clean empty item
-                var tpl = document.getElementById('repeater-template-' + fieldName);
-                if (!tpl) return;
-                var itemIdx = 0;
-                var tplHtml = tpl.innerHTML
-                    .replace(/__IDX_PLUS_1__/g, String(itemIdx + 1))
-                    .replace(/__IDX__/g, String(itemIdx));
-                var wrapper = document.createElement('div');
-                wrapper.innerHTML = tplHtml.trim();
-                newItem = wrapper.firstElementChild;
-            }
+            // Always use template for a clean empty item
+            var tpl = document.getElementById('repeater-template-' + fieldName);
+            if (!tpl) return;
+            var itemIdx = container.querySelectorAll('.repeater-item').length;
+            var tplHtml = tpl.innerHTML
+                .replace(/__IDX_PLUS_1__/g, String(itemIdx + 1))
+                .replace(/__IDX__/g, String(itemIdx));
+            var wrapper = document.createElement('div');
+            wrapper.innerHTML = tplHtml.trim();
+            var newItem = wrapper.firstElementChild;
+
+            // Clear any values that may have slipped through from default_value
+            newItem.querySelectorAll('input[type="text"], input[type="number"], input[type="email"], input[type="url"], input[type="color"], input[type="date"]').forEach(function(input) {
+                input.value = '';
+            });
+            newItem.querySelectorAll('textarea').forEach(function(ta) {
+                ta.value = '';
+            });
+            newItem.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(function(cb) {
+                cb.checked = false;
+            });
+            newItem.querySelectorAll('select').forEach(function(sel) {
+                sel.selectedIndex = 0;
+            });
+            newItem.querySelectorAll('.image-picker-wrapper').forEach(function(wrapper) {
+                var previewWrap = wrapper.querySelector('[id$="_preview_wrap"]');
+                var dropzone = wrapper.querySelector('[id$="_dropzone_content"]');
+                var hiddenInput = wrapper.querySelector('input[type="hidden"]');
+                if (previewWrap) previewWrap.style.display = 'none';
+                if (dropzone) dropzone.style.display = '';
+                if (hiddenInput) hiddenInput.value = '';
+            });
+            // Clear any TinyMCE editors
+            newItem.querySelectorAll('textarea.cms-wysiwyg').forEach(function(ta) {
+                ta.removeAttribute('data-wysiwyg-init');
+                ta.id = 'wysiwyg-' + Math.random().toString(36).slice(2);
+            });
 
             container.appendChild(newItem);
             newItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            // Init any WYSIWYG editors in the new item
+            setTimeout(window.initAllWysiwyg, 100);
         }
 
         // Show the empty state when a repeater has no items left

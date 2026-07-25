@@ -34,7 +34,7 @@
                     <x-table-row-checkbox :model="$model" :value="$table->field_primary" />
                     <x-table-action :model="$model" :id="$table->field_primary" />
                     <td>{{ $table->name }}</td>
-                    <td>{{ $table->contentType->name ?? '-' }}</td>
+                    <td>{{ $contentTypes[$table->content_type_id] ?? '-' }}</td>
                     <td>{{ $table->sort_order }}</td>
                     <td>
                         @if($table->is_active)
@@ -52,7 +52,7 @@
                     @foreach($data as $table)
                     <x-table-mobile-item :id="$table->field_primary">
                         <x-table-mobile-header title="{{ $table->field_name }}" />
-                        <x-table-mobile-text :text="$table->contentType->name ?? '-'" size="sm" color="primary" />
+                        <x-table-mobile-text :text="$contentTypes[$table->content_type_id] ?? '-'" size="sm" color="primary" />
                         <x-table-mobile-footer :label="$table->field_primary">
                             <x-table-action :model="$model" :id="$table->field_primary" />
                         </x-table-mobile-footer>

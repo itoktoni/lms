@@ -36,7 +36,7 @@
                     <x-table-action :model="$model" :id="$table->field_primary" />
                     <td>{{ $table->title }}</td>
                     <td>{{ $table->slug }}</td>
-                    <td>{{ $table->type->name ?? '-' }}</td>
+                    <td>{{ $contentTypes[$table->content_type_id] ?? '-' }}</td>
                     <td>
                         @if($table->status === 'published')
                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Published</span>
@@ -46,7 +46,7 @@
                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">{{ $table->status }}</span>
                         @endif
                     </td>
-                    <td>{{ $table->published_at?->format('d M Y H:i') ?? '-' }}</td>
+                    <td>{{ isset($table->published_at) ? \Illuminate\Support\Carbon::parse($table->published_at)->format('d M Y H:i') : '-' }}</td>
                 </tr>
                 @endforeach
             </x-slot:body>
@@ -56,7 +56,7 @@
                     @foreach($data as $table)
                     <x-table-mobile-item :id="$table->field_primary">
                         <x-table-mobile-header title="{{ $table->title }}" />
-                        <x-table-mobile-text :text="$table->type->name ?? '-'" size="sm" color="primary" />
+                        <x-table-mobile-text :text="$contentTypes[$table->content_type_id] ?? '-'" size="sm" color="primary" />
                         <x-table-mobile-text :text="$table->status" size="sm" />
                         <x-table-mobile-footer :label="$table->field_primary">
                             <x-table-action :model="$model" :id="$table->field_primary" />

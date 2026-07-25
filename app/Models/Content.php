@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Schema\Blueprint;
+use Orbit\Concerns\Orbital;
 
 class Content extends BaseModel
 {
-    use SoftDeletes;
+    use Orbital;
 
     protected $fillable = [
         "content_type_id",
@@ -21,6 +22,9 @@ class Content extends BaseModel
         "featured_image",
         "menu_order",
         "meta",
+        "active_sections",
+        "category_ids",
+        "tag_ids",
     ];
 
     protected $attributes = [
@@ -31,15 +35,42 @@ class Content extends BaseModel
     protected $casts = [
         "published_at" => "datetime",
         "meta" => "array",
-    ];
-
-    protected $dates = [
-        "published_at",
+        "active_sections" => "array",
+        "category_ids" => "array",
+        "tag_ids" => "array",
     ];
 
     public static $sortColumns = ["title", "slug", "status", "published_at"];
     public static $filterColumns = ["title", "slug", "status"];
-    public static function field_name(): string { return "title"; }
+
+    public static function field_name(): string
+    {
+        return "title";
+    }
+
+    public static function schema(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('content_type_id')->nullable();
+        $table->string('title');
+        $table->string('slug')->nullable();
+        $table->longText('content')->nullable();
+        $table->text('excerpt')->nullable();
+        $table->string('status')->default('draft');
+        $table->timestamp('published_at')->nullable();
+        $table->unsignedBigInteger('author_id')->nullable();
+        $table->string('featured_image')->nullable();
+        $table->integer('menu_order')->default(0);
+        $table->json('meta')->nullable();
+        $table->json('active_sections')->nullable();
+        $table->json('category_ids')->nullable();
+        $table->json('tag_ids')->nullable();
+    }
+
+    public static function getOrbitalDriver(): string
+    {
+        return 'json';
+    }
 
     public function type(): BelongsTo
     {
@@ -51,15 +82,8 @@ class Content extends BaseModel
         return $this->belongsTo(User::class, "author_id");
     }
 
-    public function categories()
-    {
-        return $this->belongsToMany(Category::class, 'category_content_entry', 'content_entry_id', 'category_id');
-    }
-
-    public function tags()
-    {
-        return $this->belongsToMany(Tag::class, 'content_entry_tag', 'content_entry_id', 'tag_id');
-    }
+    // ponytail: belongsToMany removed — Orbit uses separate SQLite, pivot tables won't cross-connect.
+    // Store category/tag IDs in meta JSON, or re-add when migrating to real DB.
 
     public function rules(): array
     {
@@ -77,36 +101,16 @@ class Content extends BaseModel
         ];
     }
 
-    // ponytail: ContentField model deleted — querying content_fields table directly.
-    // If a proper ContentField model is recreated later, swap back to Eloquent.
     public function getMeta($fieldName)
     {
-        $field = Field::where("name", $fieldName)->first();
+        $meta = $this->meta ?? [];
 
-        if (!$field) {
-            return null;
-        }
-
-        $meta = \Illuminate\Support\Facades\DB::table('content_fields')
-            ->where('content_entry_id', $this->id)
-            ->where('custom_field_id', $field->id)
-            ->first();
-
-        return $meta ? $meta->value : $field->default_value;
+        return $meta[$fieldName] ?? null;
     }
 
     public function getAllMeta(): array
     {
-        $meta = [];
-        $sections = $this->type?->sections()->where("is_active", true)->get() ?? collect();
-
-        foreach ($sections as $section) {
-            foreach ($section->fields as $field) {
-                $meta[$field->name] = $this->getMeta($field->name);
-            }
-        }
-
-        return $meta;
+        return $this->meta ?? [];
     }
 
     public function scopePublished($query)
@@ -139,7 +143,7 @@ class Content extends BaseModel
         ];
 
         $meta = $this->meta ?? [];
-        if (!empty($meta)) {
+        if (! empty($meta)) {
             $data["sections"] = $this->normalizeContainerMeta($meta);
         }
 
@@ -159,6 +163,7 @@ class Content extends BaseModel
                 $normalized[$key] = $value;
             }
         }
+
         return $normalized;
     }
 
@@ -167,6 +172,7 @@ class Content extends BaseModel
         if (isset($items["_layout"])) {
             $items["_type"] = $items["_layout"];
             unset($items["_layout"]);
+
             return $items;
         }
         foreach ($items as &$item) {
@@ -178,13 +184,14 @@ class Content extends BaseModel
                 $item = $this->addTypeToContainer($item);
             }
         }
+
         return $items;
     }
 
     public function getBlueprintSchema(): array
     {
         $contentType = $this->type;
-        if (!$contentType) {
+        if (! $contentType) {
             return [];
         }
 
@@ -203,4 +210,3 @@ class Content extends BaseModel
         ];
     }
 }
-

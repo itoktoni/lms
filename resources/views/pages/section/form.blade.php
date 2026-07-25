@@ -16,7 +16,7 @@
 
         <x-card label="Field Selection">
             @php
-                $allFields = \App\Models\Field::whereNull('parent_id')->orderBy('sort_order')->get();
+                $allFields = $allFields ?? collect();
                 $selectedFields = array_map('strval', $model->field_ids ?? []);
             @endphp
             <div class="col-span-12">

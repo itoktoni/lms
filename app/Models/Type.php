@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Str;
+use Orbit\Concerns\Orbital;
 
 class Type extends BaseModel
 {
-    use SoftDeletes;
+    use Orbital;
 
     protected $fillable = [
         "name",
@@ -40,6 +40,24 @@ class Type extends BaseModel
         return "name";
     }
 
+    public static function schema(Blueprint $table): void
+    {
+        $table->id();
+        $table->string('name');
+        $table->string('slug')->nullable();
+        $table->string('type')->default('custom');
+        $table->text('description')->nullable();
+        $table->json('supports')->nullable();
+        $table->boolean('is_active')->default(true);
+        $table->integer('menu_position')->nullable();
+        $table->string('menu_icon')->nullable();
+    }
+
+    public static function getOrbitalDriver(): string
+    {
+        return 'json';
+    }
+
     public function contents(): HasMany
     {
         return $this->hasMany(Content::class);
@@ -50,9 +68,6 @@ class Type extends BaseModel
         return $this->hasMany(Section::class, "content_type_id");
     }
 
-    /**
-     * Alias for sections() for backward compatibility with old code that uses fieldGroups().
-     */
     public function fieldGroups(): HasMany
     {
         return $this->sections();
@@ -84,13 +99,13 @@ class Type extends BaseModel
     protected static function booted(): void
     {
         static::creating(function (self $model) {
-            if (empty($model->slug) && !empty($model->name)) {
+            if (empty($model->slug) && ! empty($model->name)) {
                 $model->slug = static::generateUniqueSlug($model->name, $model->id);
             }
         });
 
         static::updating(function (self $model) {
-            if (empty($model->slug) && !empty($model->name)) {
+            if (empty($model->slug) && ! empty($model->name)) {
                 $model->slug = static::generateUniqueSlug($model->name, $model->id);
             }
         });
@@ -103,7 +118,7 @@ class Type extends BaseModel
         $counter = 1;
 
         while (static::where("slug", $slug)
-            ->when($ignoreId, fn($q) => $q->where("id", "!=", $ignoreId))
+            ->when($ignoreId, fn ($q) => $q->where("id", "!=", $ignoreId))
             ->exists()) {
             $slug = $originalSlug . "-" . $counter++;
         }
@@ -120,7 +135,7 @@ class Type extends BaseModel
     {
         return [
             "name" => ["required", "string", "max:255"],
-            "slug" => ["nullable", "string", "max:255", "unique:types,slug," . ($this->id ?? "")],
+            "slug" => ["nullable", "string", "max:255"],
             "type" => ["required", "string", "in:page,blog,product,ecommerce,custom"],
             "description" => ["nullable", "string"],
             "supports" => ["nullable", "array"],
@@ -131,4 +146,3 @@ class Type extends BaseModel
         ];
     }
 }
-

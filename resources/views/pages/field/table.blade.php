@@ -42,6 +42,7 @@
                 <x-table-mobile-select :model="$model" :total="$data"/>
                 <x-table-mobile-list>
                     @foreach($data as $table)
+                     @if(isset($table->field_primary))
                     <x-table-mobile-item :id="$table->field_primary">
                         <x-table-mobile-header title="{{ $table->field_name }}" />
                         @foreach ($model::$sortColumns as $column)
@@ -51,6 +52,7 @@
                             <x-table-action :model="$model" :id="$table->field_primary" />
                         </x-table-mobile-footer>
                     </x-table-mobile-item>
+                    @endif
                     @endforeach
                 </x-table-mobile-list>
             </x-slot:mobile>

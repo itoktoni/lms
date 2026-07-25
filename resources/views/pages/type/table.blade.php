@@ -38,7 +38,7 @@
                     <td>{{ $table->$column }}</td>
                     @endforeach
                     <td><span class="material-icons">{{ $table->menu_icon ?? 'article' }}</span></td>
-                    <td>{{ $table->sections->count() }} groups</td>
+                    <td>{{ $sectionCounts[$table->id] ?? 0 }} groups</td>
                 </tr>
                 @endforeach
             </x-slot:body>

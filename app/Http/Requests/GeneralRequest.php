@@ -8,7 +8,14 @@ class GeneralRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $model = request()->route()->getController()->model;
+        $controller = request()->route()->getController();
+        $model = $controller->model ?? null;
+
+        // ponytail: JSON-store controllers don't set $this->model; AccessMiddleware gates by role.
+        if ($model === null) {
+            return true;
+        }
+
         $action = str_replace(['get', 'post'], '', strtolower(request()->route()->getActionMethod()));
 
         return $this->user()->can($action, $model);

@@ -10,8 +10,8 @@ if (!is_array($containerData)) {
 $namePrefix = $namePrefix ?? 'meta';
 $fieldName = $namePrefix . '[' . $field->name . ']';
 
-$mode = $field->mode ?? 'single';
-$layouts = $field->getLayouts();
+$mode = $field->mode ?? 'multiple';
+$layouts = $field->layouts ?? [];
 $children = $field->children ?? collect();
 $isFlexible = $mode === 'flexible';
 $isMultiple = $mode === 'multiple';

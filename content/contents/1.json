@@ -1,0 +1,23 @@
+{
+    "id": 1,
+    "content_type_id": "1",
+    "title": "homepage",
+    "content": "<p>test<\/p>",
+    "excerpt": "test",
+    "status": "draft",
+    "menu_order": "0",
+    "meta": {
+        "slider": [
+            {
+                "label": "test",
+                "image": "http:\/\/lms.test\/storage\/media\/2026\/07\/konfirmasi_1784536598_LlzQbx.jpg"
+            },
+            {
+                "label": "test",
+                "image": "http:\/\/lms.test\/storage\/media\/2026\/07\/elektrokardiografi-ini-yang-harus-anda-ketahui_1784740624_foa8x8.jpg"
+            }
+        ]
+    },
+    "created_at": "2026-07-24T17:27:52.000000Z",
+    "updated_at": "2026-07-24T17:50:14.000000Z"
+}

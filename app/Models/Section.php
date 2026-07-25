@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Schema\Blueprint;
+use Orbit\Concerns\Orbital;
 
 class Section extends BaseModel
 {
-    use SoftDeletes;
+    use Orbital;
 
     protected static function booted(): void
     {
@@ -33,7 +34,28 @@ class Section extends BaseModel
 
     public static $sortColumns = ["name", "content_type_id", "sort_order", "is_active"];
     public static $filterColumns = ["name"];
-    public static function field_name(): string { return "name"; }
+
+    public static function field_name(): string
+    {
+        return "name";
+    }
+
+    public static function schema(Blueprint $table): void
+    {
+        $table->id();
+        $table->string('name');
+        $table->text('description')->nullable();
+        $table->string('icon')->nullable();
+        $table->unsignedBigInteger('content_type_id')->nullable();
+        $table->json('field_ids')->nullable();
+        $table->integer('sort_order')->default(0);
+        $table->boolean('is_active')->default(true);
+    }
+
+    public static function getOrbitalDriver(): string
+    {
+        return 'json';
+    }
 
     public function type(): BelongsTo
     {
@@ -49,7 +71,8 @@ class Section extends BaseModel
         $fields = Field::with("children")->whereIn("id", $this->field_ids)->get();
         // ponytail: collection sort avoids DB-specific FIELD() — swap to DB sort if perf matters
         $ids = array_flip($this->field_ids);
-        return $fields->sortBy(fn($f) => $ids[$f->id] ?? PHP_INT_MAX)->values();
+
+        return $fields->sortBy(fn ($f) => $ids[$f->id] ?? PHP_INT_MAX)->values();
     }
 
     public function getJsonSchema(): array
@@ -59,7 +82,7 @@ class Section extends BaseModel
             "label" => $this->name,
             "description" => $this->description,
             "icon" => $this->icon,
-            "fields" => $this->fields->map(fn($field) => $field->getJsonSchema())->toArray(),
+            "fields" => $this->fields->map(fn ($field) => $field->getJsonSchema())->toArray(),
         ];
     }
 
@@ -69,11 +92,10 @@ class Section extends BaseModel
             "name" => ["required", "string", "max:255"],
             "description" => ["nullable", "string"],
             "icon" => ["nullable", "string", "max:50"],
-            "content_type_id" => ["required", "exists:types,id"],
+            "content_type_id" => ["required"],
             "field_ids" => ["nullable", "array"],
             "sort_order" => ["nullable", "integer"],
             "is_active" => ["boolean"],
         ];
     }
 }
-

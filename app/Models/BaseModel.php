@@ -33,6 +33,14 @@ class BaseModel extends Model
      */
     public static $sortColumns = [];
 
+    /**
+     * Accessor: $table->field_primary in blade templates → model ID.
+     */
+    public function getFieldPrimaryAttribute(): mixed
+    {
+        return $this->getAttribute($this->getKeyName());
+    }
+
     public function rules(): array
     {
         return [
