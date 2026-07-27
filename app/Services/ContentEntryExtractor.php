@@ -3,86 +3,23 @@
 namespace App\Services;
 
 use App\Models\Content;
-use App\Models\CustomField;
-use App\Models\Type;
-use App\Models\FieldGroup;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 class ContentEntryExtractor
 {
-    // ponytail: ContentEntry model deleted — now uses Content model directly.
-    // contentMeta relationship replaced with direct DB queries on content_fields.
     public static function extract(Content $entry): array
     {
-        $entry->loadMissing([
-            'categories',
-            'tags',
-            'type',
-        ]);
+        $entry->loadMissing(['type.sections']);
 
-        $categories = $entry->categories->map(fn($c) => [
-            'id' => $c->id,
-            'name' => $c->name,
-            'slug' => $c->slug,
-        ])->toArray();
-
-        $tags = $entry->tags->map(fn($t) => [
-            'id' => $t->id,
-            'name' => $t->name,
-            'slug' => $t->slug,
-        ])->toArray();
-
-        $contentFields = DB::table('content_fields')
-            ->where('content_entry_id', $entry->id)
-            ->get();
-
-        $metaByFieldId = [];
-        foreach ($contentFields as $meta) {
-            if ($meta->custom_field_id) {
-                $metaByFieldId[$meta->custom_field_id] = $meta;
-            }
-        }
-
-        $fieldIds = $contentFields->pluck('custom_field_id')->unique()->filter()->toArray();
-        $fields = CustomField::whereIn('id', $fieldIds)->get()->keyBy('id');
-
-        $activeSectionIds = $entry->meta['_active_field_groups'] ?? [];
-
-        $sectionMap = [];
-        $fieldIdsBySection = [];
-        if ($entry->type && $entry->type->sections->isNotEmpty()) {
-            foreach ($entry->type->sections as $section) {
-                $sectionMap[$section->id] = $section->name;
-                $fieldIdsBySection[$section->id] = $section->field_ids ?? [];
-            }
-        }
-
+        $blueprint = $entry->getBlueprintSchema();
+        $meta = $entry->meta ?? [];
         $sections = [];
-        $activeSections = array_values(array_intersect($activeSectionIds, array_keys($sectionMap)));
-        foreach ($activeSections as $sectionId) {
-            $sectionName = $sectionMap[$sectionId];
-            $orderedFieldIds = $fieldIdsBySection[$sectionId];
-            $sections[$sectionName] = [];
 
-            foreach ($orderedFieldIds as $fieldId) {
-                $meta = $metaByFieldId[$fieldId] ?? null;
-                if (!$meta) {
-                    continue;
-                }
-
-                $field = $fields->get($fieldId);
-                if (!$field) {
-                    continue;
-                }
-
-                $value = $meta->value;
-
-                if (in_array($field->type, ['container', 'flexible']) && is_string($value)) {
-                    $value = json_decode($value, true) ?: [];
-                }
-
-                $sections[$sectionName][$field->name] = $value;
+        foreach ($blueprint['sections'] as $sectionName => $sectionSchema) {
+            if (isset($meta[$sectionName])) {
+                $sections[$sectionName] = self::extractSectionData(
+                    $meta[$sectionName],
+                    $sectionSchema['fields']
+                );
             }
         }
 
@@ -91,20 +28,160 @@ class ContentEntryExtractor
             'title' => $entry->title,
             'slug' => $entry->slug,
             'status' => $entry->status,
-            'content_type_id' => $entry->content_type_id,
-            'content_type' => $entry->type ? [
-                'id' => $entry->type->id,
-                'name' => $entry->type->name,
-                'slug' => $entry->type->slug,
-            ] : null,
+            'content_type' => $blueprint['content_type'],
             'excerpt' => $entry->excerpt,
             'content' => $entry->content,
             'featured_image' => $entry->featured_image,
             'published_at' => $entry->published_at,
-            'meta' => $entry->meta ?? [],
-            'categories' => $categories,
-            'tags' => $tags,
+            'meta' => $meta,
+            'categories' => self::extractCategories($entry),
+            'tags' => self::extractTags($entry),
             'sections' => $sections,
         ];
+    }
+
+    public static function formSchema(Content $entry): array
+    {
+        $entry->loadMissing(['type.sections']);
+
+        $blueprint = $entry->getBlueprintSchema();
+        $meta = $entry->meta ?? [];
+
+        $sections = [];
+        foreach ($blueprint['sections'] as $sectionName => $sectionSchema) {
+            $sections[$sectionName] = [
+                'name' => $sectionName,
+                'label' => $sectionSchema['label'],
+                'description' => $sectionSchema['description'],
+                'icon' => $sectionSchema['icon'],
+                'fields' => self::buildFormFields(
+                    $sectionSchema['fields'],
+                    $meta[$sectionName] ?? []
+                ),
+            ];
+        }
+
+        return [
+            'content_type' => $blueprint['content_type'],
+            'supports' => $blueprint['supports'],
+            'sections' => $sections,
+            'values' => $meta,
+        ];
+    }
+
+    private static function extractSectionData(array $sectionData, array $fields): array
+    {
+        $result = [];
+
+        // Handle case where meta is a numerically-indexed array (e.g., hero slides)
+        // and the first field is a container — treat entire meta as that container's items
+        if (isset($fields[0]) && $fields[0]['type'] === 'container' && isset($sectionData[0])) {
+            $fieldName = $fields[0]['name'];
+            $children = $fields[0]['fields'] ?? [];
+            $result[$fieldName] = array_map(function ($item) use ($children) {
+                return self::extractContainerItem($item, $children);
+            }, $sectionData);
+            return $result;
+        }
+
+        // Handle case where meta is an object and first field is a container
+        // (e.g., verification, cta, news with named sub-fields)
+        if (isset($fields[0]) && $fields[0]['type'] === 'container' && !isset($sectionData[0]) && is_array($sectionData)) {
+            $fieldName = $fields[0]['name'];
+            $children = $fields[0]['fields'] ?? [];
+            $result[$fieldName] = self::extractContainerItem($sectionData, $children);
+            return $result;
+        }
+
+        foreach ($fields as $fieldSchema) {
+            $fieldName = $fieldSchema['name'];
+            $fieldType = $fieldSchema['type'];
+
+            if (isset($sectionData[$fieldName])) {
+                $value = $sectionData[$fieldName];
+
+                if ($fieldType === 'container' && is_array($value)) {
+                    $result[$fieldName] = array_map(function ($item) use ($fieldSchema) {
+                        return self::extractContainerItem($item, $fieldSchema['fields'] ?? []);
+                    }, $value);
+                } else {
+                    $result[$fieldName] = $value;
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    private static function extractContainerItem(array $item, array $children): array
+    {
+        $result = [];
+
+        foreach ($children as $childSchema) {
+            $childName = $childSchema['name'];
+            $result[$childName] = $item[$childName] ?? null;
+        }
+
+        return $result;
+    }
+
+    private static function buildFormFields(array $fields, array $values): array
+    {
+        $result = [];
+
+        foreach ($fields as $fieldSchema) {
+            $fieldName = $fieldSchema['name'];
+            $fieldType = $fieldSchema['type'];
+
+            $field = [
+                'name' => $fieldName,
+                'label' => $fieldSchema['label'],
+                'type' => $fieldType,
+                'required' => $fieldSchema['required'] ?? false,
+                'value' => $values[$fieldName] ?? null,
+            ];
+
+            if ($fieldType === 'container') {
+                $field['mode'] = $fieldSchema['mode'] ?? 'multiple';
+                $field['min'] = $fieldSchema['min'] ?? 0;
+                $field['max'] = $fieldSchema['max'] ?? 100;
+                $field['children'] = $fieldSchema['fields'] ?? [];
+                $field['value'] = $values[$fieldName] ?? [];
+            }
+
+            if ($fieldType === 'select') {
+                $field['options'] = $fieldSchema['options'] ?? [];
+            }
+
+            $result[] = $field;
+        }
+
+        return $result;
+    }
+
+    private static function extractCategories(Content $entry): array
+    {
+        $categoryIds = $entry->category_ids ?? [];
+
+        return $categoryIds
+            ? \App\Models\Category::whereIn('id', $categoryIds)->get()->map(fn ($c) => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'slug' => $c->slug,
+            ])->toArray()
+            : [];
+    }
+
+    private static function extractTags(Content $entry): array
+    {
+        $tagIds = $entry->tag_ids ?? [];
+
+        return $tagIds
+            ? \App\Models\Tag::whereIn('id', $tagIds)->get()->map(fn ($t) => [
+                'id' => $t->id,
+                'name' => $t->name,
+                'slug' => $t->slug,
+            ])->toArray()
+            : [];
     }
 }

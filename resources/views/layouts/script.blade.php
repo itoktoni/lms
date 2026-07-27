@@ -229,7 +229,7 @@
                 var src = img.thumbnail || img.url;
                 html += '<div class="relative aspect-square rounded-lg overflow-hidden border-2 cursor-pointer transition-all hover:shadow-lg ' + (isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-transparent hover:border-gray-300') + '" onclick="imgBrowser.selectImage(' + img.id + ')">'
                     + '<img src="' + src + '" alt="' + (img.alt || img.filename) + '" class="w-full h-full object-cover">'
-                    + (isSelected ? '<div class="absolute inset-0 bg-blue-500/20 flex items-center justify-center"><i class="fas fa-check-circle text-3xl text-blue-500"></i></div>' : '')
+                    + (isSelected ? '<div class="absolute inset-0 bg-blue-500/20 flex items-center justify-center"><i class="icon-[tabler--circle-check] text-3xl text-blue-500"></i></div>' : '')
                     + '<div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-2"><p class="text-white text-xs truncate">' + img.filename + '</p></div>'
                     + '</div>';
             });
@@ -407,27 +407,27 @@
         {{-- Header --}}
         <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
             <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                <i class="fas fa-images text-blue-500"></i> Media Library
+                <i class="icon-[tabler--photo] text-blue-500"></i> Media Library
             </h2>
             <button type="button" onclick="imgBrowser.hide()" class="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">
-                <i class="fas fa-times text-xl"></i>
+                <i class="icon-[tabler--x] text-xl"></i>
             </button>
         </div>
         {{-- Toolbar --}}
         <div class="flex items-center gap-4 px-6 py-3 border-b border-gray-200 bg-white">
             <div class="flex-1 relative">
-                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <i class="icon-[tabler--search] absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
                 <input type="text" id="img-browser-search" placeholder="Search images..." oninput="imgBrowser.search(this.value)" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none">
             </div>
             <label class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer">
-                <i class="fas fa-upload"></i> <span>Upload</span>
+                <i class="icon-[tabler--upload]"></i> <span>Upload</span>
                 <input type="file" multiple accept="image/*" onchange="imgBrowser.uploadFiles(event)" class="hidden">
             </label>
         </div>
         {{-- Upload Progress --}}
         <div id="img-browser-progress" style="display:none;" class="px-6 py-2 bg-blue-50 border-b border-blue-100">
             <div class="flex items-center gap-3">
-                <i class="fas fa-spinner fa-spin text-blue-500"></i>
+                <i class="icon-[tabler--loader] animate-spin text-blue-500"></i>
                 <span class="text-sm text-blue-700">Uploading...</span>
                 <div class="flex-1 h-2 bg-blue-200 rounded-full overflow-hidden">
                     <div id="img-browser-progress-fill" class="h-full bg-blue-600 transition-all duration-300" style="width:0%"></div>
@@ -442,15 +442,15 @@
              ondragover="imgBrowser.handleDragOver(event)"
              ondrop="imgBrowser.handleDrop(event)">
             <div id="img-browser-drop-overlay" style="display:none;" class="absolute inset-0 z-50 bg-blue-50/95 border-4 border-dashed border-blue-500 rounded-lg flex flex-col items-center justify-center pointer-events-none">
-                <i class="fas fa-cloud-upload-alt text-6xl text-blue-500 mb-4"></i>
+                <i class="icon-[tabler--cloud-upload] text-6xl text-blue-500 mb-4"></i>
                 <p class="text-xl font-semibold text-blue-700">Drop images to upload</p>
                 <p class="text-sm text-blue-500 mt-1">Release your files here</p>
             </div>
             <div id="img-browser-loading" class="flex items-center justify-center py-12" style="display:none;">
-                <i class="fas fa-spinner fa-spin text-3xl text-gray-400"></i>
+                <i class="icon-[tabler--loader] animate-spin text-3xl text-gray-400"></i>
             </div>
             <div id="img-browser-empty" class="text-center py-12 text-gray-400" style="display:none;">
-                <i class="fas fa-image text-5xl mb-4 block opacity-30"></i>
+                <i class="icon-[tabler--photo] text-5xl mb-4 block opacity-30"></i>
                 <p class="text-lg font-medium">No images found</p>
                 <p class="text-sm mt-1">Upload some images to get started</p>
             </div>
@@ -460,17 +460,17 @@
         <div class="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50">
             <div class="flex items-center gap-2">
                 <button type="button" id="img-browser-prev" onclick="imgBrowser.loadImages(imgBrowser.currentPage - 1)" class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
-                    <i class="fas fa-chevron-left"></i>
+                    <i class="icon-[tabler--chevron-left]"></i>
                 </button>
                 <span id="img-browser-page-info" class="text-sm text-gray-600">Page 1 of 1</span>
                 <button type="button" id="img-browser-next" onclick="imgBrowser.loadImages(imgBrowser.currentPage + 1)" class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
-                    <i class="fas fa-chevron-right"></i>
+                    <i class="icon-[tabler--chevron-right]"></i>
                 </button>
             </div>
             <div class="flex items-center gap-3">
                 <button type="button" onclick="imgBrowser.hide()" class="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
                 <button type="button" id="img-browser-confirm" onclick="imgBrowser.confirm()" disabled class="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-                    <i class="fas fa-check mr-1"></i> Select Image
+                    <i class="icon-[tabler--check] mr-1"></i> Select Image
                 </button>
             </div>
         </div>

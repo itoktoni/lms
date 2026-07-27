@@ -2,8 +2,8 @@
     <div class="max-w-7xl mx-auto">
         <div class="swiper">
             <div class="swiper-wrapper">
-                @if(!empty($data['slider']) && is_array($data['slider']))
-                    @foreach($data['slider'] as $slide)
+                @if(!empty($data['carousel']) && is_array($data['carousel']))
+                    @foreach($data['carousel'] as $slide)
                     <div class="swiper-slide">
                         <div class="relative">
                             @if(!empty($slide['image']))
@@ -14,6 +14,9 @@
                                     @if(!empty($slide['text']))
                                         <p class="text-lg mb-6">{{ $slide['text'] }}</p>
                                     @endif
+                                    @if(!empty($slide['button']))
+                                        <a href="#" class="btn btn-primary">{{ $slide['button'] }}</a>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -21,9 +24,7 @@
                     @endforeach
                 @endif
             </div>
-            @if($data['dots'] ?? true)
-                <div class="swiper-pagination"></div>
-            @endif
+            <div class="swiper-pagination"></div>
         </div>
     </div>
 </section>

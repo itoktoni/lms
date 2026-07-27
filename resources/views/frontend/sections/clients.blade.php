@@ -1,26 +1,33 @@
 @php
-    $title = $section['title'] ?? 'Dipercaya Oleh';
-    $logos = $section['logos'] ?? [];
+    $items = $data['clients'] ?? [];
 @endphp
 
 <section class="py-24 bg-surface-container-low">
     <div class="max-w-7xl mx-auto px-8">
         <div class="text-center mb-12">
             <span class="font-label-sm text-primary tracking-[0.25em] uppercase mb-2 block">Daftar Klien Kami</span>
-            <h2 class="font-headline-md text-headline-md text-on-surface">{{ $title }}</h2>
+            <h2 class="font-headline-md text-headline-md text-on-surface">Dipercaya oleh Institusi Terkemuka</h2>
         </div>
-        @if(!empty($logos))
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
-                @foreach($logos as $logo)
-                    <div class="flex items-center justify-center p-6 bg-white rounded-xl border border-outline-variant/30 hover:shadow-lg hover:-translate-y-1 transition-all">
-                        @if(!empty($logo['image']))
-                            <img src="{{ $logo['image'] }}" alt="{{ $logo['name'] ?? '' }}" class="max-h-12 w-auto object-contain" />
-                        @else
-                            <span class="font-label-md text-on-surface-variant text-center">{{ $logo['name'] ?? '' }}</span>
-                        @endif
+        <div class="client-slid">
+            <div class="cl-track">
+                @foreach($items as $item)
+                    <div class="cl-item">
+                        <div class="cl-card">
+                            <span class="material-symbols-outlined text-4xl text-primary/40 mb-2">{{ $item['icon'] ?? '' }}</span>
+                            <span class="font-label-md text-on-surface-variant text-center">{{ $item['name'] ?? '' }}</span>
+                        </div>
                     </div>
                 @endforeach
             </div>
-        @endif
+            <button class="cl-btn cl-prev" aria-label="Prev"><span class="material-symbols-outlined text-on-surface text-[20px]">chevron_left</span></button>
+            <button class="cl-btn cl-next" aria-label="Next"><span class="material-symbols-outlined text-on-surface text-[20px]">chevron_right</span></button>
+        </div>
+        <div class="cl-dots">
+            @foreach($items as $index => $item)
+                @if($index % 5 === 0)
+                    <span class="cl-dot {{ $index === 0 ? 'active' : '' }}" data-group="{{ $index }}"></span>
+                @endif
+            @endforeach
+        </div>
     </div>
 </section>

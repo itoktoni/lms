@@ -1,41 +1,51 @@
 @php
-    $title = $data['title'] ?? 'Kompetensi Teknis';
-    $subtitle = $data['subtitle'] ?? '';
-    $items = $data['items'] ?? [];
+    $slides = $data['competency'] ?? [];
 @endphp
 
-<section class="py-24 bg-surface-container-lowest">
+<section class="py-32 bg-background">
     <div class="max-w-7xl mx-auto px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div>
-                @if($subtitle)
-                    <span class="font-label-md text-primary tracking-[0.2em] uppercase mb-4 block">{{ $subtitle }}</span>
-                @endif
-                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-8">{{ $title }}</h2>
-                <div class="space-y-4">
-                    @foreach($items as $item)
-                        <div class="flex items-start p-4 rounded-xl hover:bg-surface-container-low transition-colors group">
-                            <div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center mr-4 shrink-0 group-hover:scale-110 transition-transform">
-                                @if(!empty($item['icon']))
-                                    <img src="{{ $item['icon'] }}" alt="" class="w-6 h-6" />
-                                @else
-                                    <svg class="w-6 h-6 text-on-primary-container" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                @endif
-                            </div>
-                            <div>
-                                <h3 class="font-headline-sm text-headline-sm mb-1">{{ $item['title'] ?? '' }}</h3>
-                                <p class="text-on-surface-variant font-body-sm">{{ $item['description'] ?? '' }}</p>
+        <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+            <div class="max-w-2xl">
+                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">Keunggulan <span class="text-primary italic">Teknis Kami</span></h2>
+                <p class="text-on-surface-variant text-body-lg">Lebih dari sekadar kalibrasi, kami menyediakan jaminan teknis menyeluruh untuk lingkungan medis paling kritis.</p>
+            </div>
+            <div class="cmp-nav shrink-0">
+                <button class="cmp-btn cmp-prev" aria-label="Prev"><span class="material-symbols-outlined text-on-surface">chevron_left</span></button>
+                <button class="cmp-btn cmp-next" aria-label="Next"><span class="material-symbols-outlined text-on-surface">chevron_right</span></button>
+            </div>
+        </div>
+        <div class="cmp-slid">
+            <div style="overflow:hidden;">
+                <div class="cmp-track">
+                    @foreach($slides as $slide)
+                        <div class="cmp-item">
+                            <div class="group rounded-2xl overflow-hidden bg-white shadow-sm border border-outline-variant/30 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                                <div class="h-48 overflow-hidden relative">
+                                    @if(!empty($slide['image']))
+                                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            data-alt="{{ $slide['title'] ?? '' }}"
+                                            src="{{ $slide['image'] }}" />
+                                    @endif
+                                </div>
+                                <div class="p-6">
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center shrink-0">
+                                            <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">{{ $slide['icon'] ?? '' }}</span>
+                                        </div>
+                                        <h4 class="font-headline-md text-headline-md group-hover:text-primary transition-colors">{{ $slide['title'] ?? '' }}</h4>
+                                    </div>
+                                    <p class="text-on-surface-variant text-sm">{{ $slide['description'] ?? '' }}</p>
+                                </div>
                             </div>
                         </div>
                     @endforeach
                 </div>
             </div>
-            <div class="relative">
-                @if(!empty($data['image']))
-                    <img class="w-full rounded-xl shadow-2xl relative z-10" src="{{ $data['image'] }}" alt="{{ $title }}" />
-                @endif
-                <div class="absolute -bottom-8 -right-8 w-full h-full border-2 border-primary/20 rounded-xl z-0"></div>
-            </div>
+        </div>
+        <div class="cmp-dots">
+            @foreach($slides as $index => $slide)
+                <span class="cmp-dot {{ $index === 0 ? 'active' : '' }}" data-group="{{ $index }}"></span>
+            @endforeach
         </div>
     </div>
 </section>

@@ -92,15 +92,15 @@ $selectedTags = old('tag_ids', $model->tag_ids ?? []);
 
 // Layout icons
 $layoutIcons = [
-    'hero' => 'fa-image',
-    'slider' => 'fa-images',
-    'cta' => 'fa-bullhorn',
-    'image_left_right' => 'fa-columns',
-    'text_block' => 'fa-align-left',
-    'gallery' => 'fa-photo-film',
-    'faq' => 'fa-circle-question',
-    'pricing' => 'fa-tags',
-    'footer' => 'fa-shoe-prints',
+    'hero' => 'icon-[tabler--photo]',
+    'slider' => 'icon-[tabler--photo]',
+    'cta' => 'icon-[tabler--speakerphone]',
+    'image_left_right' => 'icon-[tabler--columns]',
+    'text_block' => 'icon-[tabler--align-left]',
+    'gallery' => 'icon-[tabler--photo]',
+    'faq' => 'icon-[tabler--help-circle]',
+    'pricing' => 'icon-[tabler--tag]',
+    'footer' => 'icon-[tabler--shoe]',
 ];
 
 $layoutColors = [
@@ -148,7 +148,7 @@ $layoutColors = [
                              ondragleave="this.classList.remove('border-blue-500','bg-blue-50')"
                              ondrop="handleImageDrop(event, '{{ $pickerId }}')">
                             <div id="{{ $pickerId }}_dropzone_content" @if($fiValue) style="display:none" @endif>
-                                <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                                <i class="icon-[tabler--cloud-upload] text-3xl text-gray-400 mb-2"></i>
                                 <p class="text-sm text-gray-500">Drag & drop image here, or click to select</p>
                                 <input type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                        onchange="handleImageFileSelect(event, '{{ $pickerId }}')">
@@ -157,16 +157,16 @@ $layoutColors = [
                                 <img id="{{ $pickerId }}_preview" src="{{ $fiValue }}" class="h-24 w-auto object-cover rounded border border-gray-200" alt="Preview">
                                 <div class="flex flex-col gap-1">
                                     <button type="button" onclick="event.stopPropagation(); openImageBrowser('{{ $pickerId }}')" class="text-blue-500 hover:text-blue-700 text-xs">
-                                        <i class="fas fa-exchange-alt"></i> Change
+                                        <i class="icon-[tabler--switch-horizontal]"></i> Change
                                     </button>
                                     <button type="button" onclick="event.stopPropagation(); imgPickerRemove('{{ $pickerId }}')" class="text-red-500 hover:text-red-700 text-xs">
-                                        <i class="fas fa-trash-can"></i> Remove
+                                        <i class="icon-[tabler--trash]"></i> Remove
                                     </button>
                                 </div>
                             </div>
                             <div id="{{ $pickerId }}_upload_progress" class="hidden mt-2">
                                 <div class="flex items-center gap-2 justify-center">
-                                    <i class="fas fa-spinner fa-spin text-blue-500"></i>
+                                    <i class="icon-[tabler--loader] animate-spin text-blue-500"></i>
                                     <span class="text-sm text-blue-600">Uploading...</span>
                                 </div>
                             </div>
@@ -174,10 +174,10 @@ $layoutColors = [
                         <input type="hidden" name="featured_image" id="{{ $pickerId }}_input" value="{{ $fiValue }}">
                         <div class="mt-2 flex gap-2">
                             <button type="button" onclick="openImageBrowser('{{ $pickerId }}')" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm">
-                                <i class="fas fa-images text-xs"></i> Browse Media Library
+                                <i class="icon-[tabler--photo] text-xs"></i> Browse Media Library
                             </button>
                             <label class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm cursor-pointer">
-                                <i class="fas fa-upload text-xs"></i> Upload File
+                                <i class="icon-[tabler--upload] text-xs"></i> Upload File
                                 <input type="file" accept="image/*" class="hidden" onchange="handleImageFileSelect(event, '{{ $pickerId }}')">
                             </label>
                         </div>
@@ -207,17 +207,17 @@ $layoutColors = [
 
             @if(!$contentType)
                 <div class="text-center py-8 text-gray-400">
-                    <i class="fas fa-arrow-up text-3xl mb-3 block opacity-30"></i>
+                    <i class="icon-[tabler--arrow-up] text-3xl mb-3 block opacity-30"></i>
                     <p class="text-sm font-medium">Select a content type above</p>
                     <p class="text-xs mt-1">Choose a content type to see available sections</p>
                 </div>
             @elseif($fieldGroups->isEmpty())
                 <div class="text-center py-8 text-gray-400">
-                    <i class="fas fa-folder-open text-3xl mb-3 block opacity-30"></i>
+                    <i class="icon-[tabler--folder-open] text-3xl mb-3 block opacity-30"></i>
                     <p class="text-sm font-medium">No sections available for this content type</p>
                     <p class="text-xs mt-1 mb-3">Create a section and assign it to <strong>{{ $contentType->name }}</strong></p>
-                    <a href="{{ route('field-group.getCreate') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors border border-blue-200">
-                        <i class="fas fa-plus text-[10px]"></i> Create Section
+                    <a href="{{ route('section.getCreate') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors border border-blue-200">
+                        <i class="icon-[tabler--plus] text-[10px]"></i> Create Section
                     </a>
                 </div>
             @else
@@ -227,16 +227,16 @@ $layoutColors = [
                     <div class="section-card section-item border border-gray-200 rounded-lg bg-white shadow-sm" data-group-id="{{ $group->id }}">
                         <div class="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-t-lg section-handle select-none cursor-pointer" onclick="toggleSection(this)">
                             <div class="flex items-center gap-3">
-                                <i class="fas fa-grip-vertical text-gray-300"></i>
+                                <i class="icon-[tabler--grip-vertical] text-gray-300"></i>
                                 <span class="section-order text-xs font-medium text-gray-500 w-6">{{ $loop->iteration }}.</span>
                                 <span class="text-sm font-semibold text-gray-800">{{ $group->name }}</span>
                             </div>
                             <div class="flex items-center gap-1">
                                 <button type="button" onclick="event.stopPropagation(); toggleSection(this)" class="p-1.5 text-gray-400 hover:text-gray-600 rounded hover:bg-gray-200 transition-colors" title="Collapse/Expand">
-                                    <i class="fas fa-chevron-up text-xs transition-transform"></i>
+                                    <i class="icon-[tabler--chevron-up] text-xs transition-transform"></i>
                                 </button>
                                 <button type="button" onclick="event.stopPropagation(); removeGroupSection(this)" class="p-1.5 text-gray-400 hover:text-red-600 rounded hover:bg-red-50 transition-colors" title="Remove Section">
-                                    <i class="fas fa-trash-can text-xs"></i>
+                                    <i class="icon-[tabler--trash] text-xs"></i>
                                 </button>
                             </div>
                         </div>
@@ -284,7 +284,7 @@ $layoutColors = [
                                 {{ $isAdded ? 'disabled' : '' }}
                                 class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg {{ $isAdded ? 'opacity-60 cursor-not-allowed border-green-200 bg-green-50' : 'hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50 cursor-pointer' }} transition-colors text-left group shadow-sm">
                                 <span class="inline-flex items-center justify-center w-6 h-6 rounded-full {{ $isAdded ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600' }} text-xs">
-                                    <i class="fas {{ $isAdded ? 'fa-check' : 'fa-plus' }}"></i>
+                                    <i class="{{ $isAdded ? 'icon-[tabler--check]' : 'icon-[tabler--plus]' }}"></i>
                                 </span>
                                 <span class="text-sm font-medium {{ $isAdded ? 'text-green-700' : 'text-gray-800 group-hover:text-blue-600' }} transition-colors">{{ $group->name }}{{ $isAdded ? ' (added)' : '' }}</span>
                             </button>
@@ -294,7 +294,7 @@ $layoutColors = [
 
                 @if($activeGroups->isEmpty())
                 <div id="empty-sections-state" class="text-center py-12 text-gray-400">
-                    <i class="fas fa-layer-group text-4xl mb-3 block opacity-30"></i>
+                    <i class="icon-[tabler--stack] text-4xl mb-3 block opacity-30"></i>
                     <p class="text-sm font-medium">No sections yet</p>
                     <p class="text-xs mt-1">Choose a section above to start building this content</p>
                 </div>
@@ -308,7 +308,7 @@ $layoutColors = [
 
     <style>
         .section-card.collapsed .section-fields { display: none; }
-        .section-card.collapsed .fa-chevron-up { transform: rotate(180deg); }
+        .section-card.collapsed .icon-\[tabler--chevron-up\] { transform: rotate(180deg); }
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
@@ -411,8 +411,8 @@ $layoutColors = [
                         iconSpan.classList.add('bg-green-100', 'text-green-600');
                         var icon = iconSpan.querySelector('i');
                         if (icon) {
-                            icon.classList.remove('fa-plus');
-                            icon.classList.add('fa-check');
+                            icon.classList.remove('icon-[tabler--plus]');
+                            icon.classList.add('icon-[tabler--check]');
                         }
                     }
                     var textSpan = btn.querySelector('span:last-child');
@@ -477,8 +477,8 @@ $layoutColors = [
                         iconSpan.classList.add('bg-gray-100', 'text-gray-500');
                         var icon = iconSpan.querySelector('i');
                         if (icon) {
-                            icon.classList.remove('fa-check');
-                            icon.classList.add('fa-plus');
+                            icon.classList.remove('icon-[tabler--check]');
+                            icon.classList.add('icon-[tabler--plus]');
                         }
                     }
                     // Update text
@@ -539,6 +539,12 @@ $layoutColors = [
                     checkEmptyStates();
                 }, 200);
             }
+        }
+
+        // Remove a single field inside a section
+        function removeSectionField(btn) {
+            var field = btn.closest('.section-field');
+            if (field) field.remove();
         }
 
         // Check empty states
@@ -608,7 +614,7 @@ $layoutColors = [
             var emptyState = document.getElementById('empty-state-' + fieldName);
             if (emptyState) emptyState.classList.add('hidden');
 
-            const icon = layoutIcons[layoutName] || 'fa-puzzle-piece';
+            const icon = layoutIcons[layoutName] || 'icon-[tabler--puzzle]';
             const colorClass = layoutColors[layoutName] || 'bg-gray-100 text-gray-700 border-gray-200';
 
             // Build fields HTML
@@ -626,7 +632,7 @@ $layoutColors = [
                         fieldsHtml += buildRepeaterHtml(repeaterId, fieldName, idx, fName, fLabel, subFields, []);
                     } else {
                         const inputName = 'meta[' + fieldName + '][' + idx + '][' + fName + ']';
-                        fieldsHtml += '<div>' + buildFieldHtml(fName, fType, fLabel, inputName, '', f) + '</div>';
+                        fieldsHtml += '<div class="section-field group relative"><button type="button" onclick="removeSectionField(this)" class="absolute top-0 right-0 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity z-10" title="Remove Field"><i class="icon-[tabler--x] text-xs"></i></button>' + buildFieldHtml(fName, fType, fLabel, inputName, '', f) + '</div>';
                     }
                 });
             }
@@ -634,17 +640,17 @@ $layoutColors = [
             const html = '<div class="section-item border border-gray-200 rounded-lg bg-white shadow-sm" data-index="' + idx + '">'
                 + '<div class="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-t-lg cursor-move section-handle select-none">'
                 + '<div class="flex items-center gap-3">'
-                + '<i class="fas fa-grip-vertical text-gray-300"></i>'
+                + '<i class="icon-[tabler--grip-vertical] text-gray-300"></i>'
                 + '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border ' + colorClass + '">'
-                + '<i class="fas ' + icon + ' text-[10px]"></i> ' + escHtml(layoutLabel)
+                + '<i class="' + icon + ' text-[10px]"></i> ' + escHtml(layoutLabel)
                 + '</span>'
                 + '</div>'
                 + '<div class="flex items-center gap-1">'
                 + '<button type="button" onclick="toggleSection(this)" class="p-1.5 text-gray-400 hover:text-gray-600 rounded hover:bg-gray-200 transition-colors" title="Collapse/Expand">'
-                + '<i class="fas fa-chevron-up text-xs transition-transform"></i>'
+                + '<i class="icon-[tabler--chevron-up] text-xs transition-transform"></i>'
                 + '</button>'
                 + '<button type="button" onclick="removeSection(this)" class="p-1.5 text-gray-400 hover:text-red-600 rounded hover:bg-red-50 transition-colors" title="Remove Section">'
-                + '<i class="fas fa-trash-can text-xs"></i>'
+                + '<i class="icon-[tabler--trash] text-xs"></i>'
                 + '</button>'
                 + '</div>'
                 + '</div>'
@@ -707,7 +713,7 @@ $layoutColors = [
 
             let html = '<div class="repeater-wrapper border border-gray-200 rounded-lg bg-gray-50 p-3" id="repeater-' + esc(repeaterId) + '">';
             html += '<div class="flex items-center mb-3">';
-            html += '<label class="text-xs font-semibold text-gray-600 uppercase tracking-wider"><i class="fas fa-list mr-1"></i> ' + esc(fLabel) + '</label>';
+            html += '<label class="text-xs font-semibold text-gray-600 uppercase tracking-wider"><i class="icon-[tabler--list] mr-1"></i> ' + esc(fLabel) + '</label>';
             html += '</div>';
             html += '<div class="repeater-items space-y-2" id="repeater-items-' + esc(repeaterId) + '">';
 
@@ -718,11 +724,11 @@ $layoutColors = [
             html += '</div>';
 
             if (items.length === 0) {
-                html += '<div class="repeater-empty text-center py-4 text-gray-400 text-xs" id="repeater-empty-' + esc(repeaterId) + '"><i class="fas fa-inbox mb-1 block text-lg opacity-30"></i>No items yet. Click "Add" below.</div>';
+                html += '<div class="repeater-empty text-center py-4 text-gray-400 text-xs" id="repeater-empty-' + esc(repeaterId) + '"><i class="icon-[tabler--inbox] mb-1 block text-lg opacity-30"></i>No items yet. Click "Add" below.</div>';
             }
 
             html += '<div class="mt-3 text-right">';
-            html += '<button type="button" onclick="addRepeaterItem(\'' + esc(repeaterId) + '\', \'' + esc(containerField) + '\', ' + secIdx + ', \'' + esc(fName) + '\')" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100 transition-colors border border-blue-200"><i class="fas fa-plus text-[10px]"></i> Add ' + esc(fLabel.replace(/s$/, '')) + '</button>';
+            html += '<button type="button" onclick="addRepeaterItem(\'' + esc(repeaterId) + '\', \'' + esc(containerField) + '\', ' + secIdx + ', \'' + esc(fName) + '\')" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100 transition-colors border border-blue-200"><i class="icon-[tabler--plus] text-[10px]"></i> Add ' + esc(fLabel.replace(/s$/, '')) + '</button>';
             html += '</div>';
 
             html += '</div>';
@@ -734,7 +740,7 @@ $layoutColors = [
             const esc = escHtml;
             let html = '<div class="repeater-item bg-white border border-gray-200 rounded-md p-3 space-y-3" data-index="' + itemIdx + '">';
             html += '<div class="flex items-center justify-between"><span class="text-xs text-gray-400 font-medium">#' + (itemIdx + 1) + '</span>';
-            html += '<button type="button" onclick="this.closest(\'.repeater-item\').remove()" class="text-gray-300 hover:text-red-500 transition-colors"><i class="fas fa-times text-xs"></i></button></div>';
+            html += '<button type="button" onclick="removeRepeaterItem(this, \'' + esc(repeaterId) + '\')" class="text-gray-400 hover:text-red-500 transition-colors" title="Remove"><i class="icon-[tabler--trash] text-xs"></i></button></div>';
 
             subFields.forEach(function(sf) {
                 const sfName = sf.name;
@@ -833,6 +839,32 @@ $layoutColors = [
             if (container && emptyState) {
                 emptyState.classList.toggle('hidden', container.children.length > 0);
             }
+        }
+
+        // Remove a repeater item and re-index remaining items sequentially
+        function removeRepeaterItem(btn, fieldName) {
+            var container = document.getElementById('repeater-items-' + fieldName);
+            if (!container) return;
+            var item = btn.closest('.repeater-item');
+            if (!item) return;
+            item.remove();
+            // Re-index all remaining items so names stay sequential (no gaps/collisions)
+            container.querySelectorAll('.repeater-item').forEach(function(el, newIdx) {
+                var oldIdx = el.dataset.index;
+                el.dataset.index = newIdx;
+                var label = el.querySelector('.text-xs.text-gray-400.font-medium');
+                if (label) label.textContent = '#' + (newIdx + 1);
+                if (oldIdx !== undefined && String(oldIdx) !== String(newIdx)) {
+                    var search = '[' + oldIdx + ']';
+                    el.querySelectorAll('[name]').forEach(function(input) {
+                        var pos = input.name.lastIndexOf(search);
+                        if (pos !== -1) {
+                            input.name = input.name.substring(0, pos) + '[' + newIdx + ']' + input.name.substring(pos + search.length);
+                        }
+                    });
+                }
+            });
+            checkRepeaterEmpty(fieldName);
         }
 
         // --- WYSIWYG (TinyMCE via CDN) ---

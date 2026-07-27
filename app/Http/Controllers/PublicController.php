@@ -8,21 +8,23 @@ use App\Models\Menu;
 use App\Services\ContentEntryExtractor;
 use Illuminate\Http\Request;
 
+
 class PublicController extends Controller
 {
     public function api($slug = null)
     {
-        $query = Content::with('type')->where('status', 'published');
+        $query = Content::with('type.sections')->where('status', 'published');
 
         if ($slug) {
             $entry = (clone $query)->where('slug', $slug)->firstOrFail();
         } else {
-            $entry = (clone $query)->whereHas('type', fn($q) => $q->whereIn('slug', ['homepage', 'page']))
-                ->where('slug', 'homepage')
+            $entry = (clone $query)->whereHas('type', fn($q) => $q->where('slug', 'homepage'))
                 ->firstOrFail();
         }
 
-        return response()->json(ContentEntryExtractor::extract($entry));
+        $parsing = response()->json(ContentEntryExtractor::extract($entry));
+
+        return $parsing;
     }
 
     public function index()
@@ -30,14 +32,15 @@ class PublicController extends Controller
         $menu = Menu::getByLocation('main');
         $contentTypes = Type::where('is_active', true)->get();
 
-        $homeEntry = Content::with('type')->whereHas('type', function ($q) {
-            $q->whereIn('slug', ['homepage', 'page']);
-        })
-            ->where('slug', 'homepage')
+        $homeEntry = Content::with(['type.sections'])
+            ->whereHas('type', fn($q) => $q->where('slug', 'homepage'))
             ->where('status', 'published')
             ->first();
 
-        $homeData = $homeEntry ? ContentEntryExtractor::extract($homeEntry) : null;
+        $homeData = null;
+        if ($homeEntry) {
+            $homeData = ContentEntryExtractor::extract($homeEntry);
+        }
 
         return view('frontend.index', [
             'menu' => $menu,
@@ -49,6 +52,7 @@ class PublicController extends Controller
 
     public function page($slug)
     {
+        $menu = Menu::getByLocation('main');
         $entry = Content::with('type')->whereHas('type', function ($q) {
             $q->where('slug', 'page');
         })
@@ -58,7 +62,7 @@ class PublicController extends Controller
             ->where('published_at', '<=', now())
             ->firstOrFail();
 
-        return view('frontend.page', ['entry' => $entry]);
+        return view('frontend.page', ['entry' => $entry, 'menu' => $menu]);
     }
 
     public function blog()

@@ -51,7 +51,7 @@
                                                     <option value="_blank" {{ ($child['target'] ?? '') === '_blank' ? 'selected' : '' }}>New Tab</option>
                                                 </select>
                                                 <button type="button" onclick="this.closest('.menu-child-row').remove()" class="btn btn-sm btn-error btn-outline">
-                                                    <i class="fas fa-trash"></i>
+                                                    <i class="icon-[tabler--trash]"></i>
                                                 </button>
                                             </div>
                                         </div>
@@ -60,18 +60,18 @@
                                 </div>
                                 @endif
                                 <button type="button" onclick="addChildItem(this, {{ $index }})" class="btn btn-xs btn-ghost text-primary">
-                                    <i class="fas fa-plus"></i> Add Child Item
+                                    <i class="icon-[tabler--plus]"></i> Add Child Item
                                 </button>
                             </div>
                             <button type="button" onclick="this.closest('.menu-item-row').remove()" class="btn btn-sm btn-error btn-outline mt-1">
-                                <i class="fas fa-trash"></i>
+                                <i class="icon-[tabler--trash]"></i>
                             </button>
                         </div>
                         @endforeach
                     @endif
                 </div>
                 <button type="button" onclick="addMenuItem()" class="btn btn-sm btn-primary mt-3">
-                    <i class="fas fa-plus"></i> Add Menu Item
+                    <i class="icon-[tabler--plus]"></i> Add Menu Item
                 </button>
             </div>
 
@@ -102,11 +102,11 @@
                             <input type="number" name="items[${menuItemIndex}][sort_order]" value="${menuItemIndex}" placeholder="Order" class="input input-bordered input-sm flex-1 min-w-[140px]" />
                         </div>
                         <button type="button" onclick="addChildItem(this, ${menuItemIndex})" class="btn btn-xs btn-ghost text-primary">
-                            <i class="fas fa-plus"></i> Add Child Item
+                            <i class="icon-[tabler--plus]"></i> Add Child Item
                         </button>
                     </div>
                     <button type="button" onclick="this.closest('.menu-item-row').remove()" class="btn btn-sm btn-error btn-outline mt-1">
-                        <i class="fas fa-trash"></i>
+                        <i class="icon-[tabler--trash]"></i>
                     </button>
                 </div>`;
             list.insertAdjacentHTML('beforeend', html);
@@ -136,7 +136,7 @@
                                 <option value="_blank">New Tab</option>
                             </select>
                             <button type="button" onclick="this.closest('.menu-child-row').remove()" class="btn btn-sm btn-error btn-outline">
-                                <i class="fas fa-trash"></i>
+                                <i class="icon-[tabler--trash]"></i>
                             </button>
                         </div>
                     </div>

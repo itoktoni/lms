@@ -98,4 +98,6 @@ Route::middleware(['auth', 'verified', 'access'])->group(function () {
     });
 });
 
+Route::get('/{slug}', [\App\Http\Controllers\PublicController::class, 'page'])->name('page');
+
 require __DIR__.'/settings.php';

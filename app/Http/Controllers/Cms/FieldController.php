@@ -28,6 +28,11 @@ class FieldController extends Controller
         return array_merge($default, $data);
     }
 
+    protected function getData()
+    {
+        return $this->model->whereNull('parent_id')->filter()->sort();
+    }
+
     public function getCreate(GeneralRequest $request)
     {
         return $this->views($this->template(), ['model' => $this->model, 'existingChildrenJson' => '[]']);

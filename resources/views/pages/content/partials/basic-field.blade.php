@@ -37,7 +37,7 @@ $errorClass = 'font-label-caps text-label-caps text-error mt-1 block';
              ondragleave="this.classList.remove('border-blue-500','bg-blue-50')"
              ondrop="handleImageDrop(event, '{{ $pickerId }}')">
             <div id="{{ $pickerId }}_dropzone_content" @if($oldValue) style="display:none" @endif>
-                <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                <i class="icon-[tabler--cloud-upload] text-3xl text-gray-400 mb-2"></i>
                 <p class="text-sm text-gray-500">Drag & drop image here, or click to select</p>
                 <input type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                        onchange="handleImageFileSelect(event, '{{ $pickerId }}')">
@@ -47,17 +47,17 @@ $errorClass = 'font-label-caps text-label-caps text-error mt-1 block';
                 <img id="{{ $pickerId }}_preview" src="{{ $oldValue }}" class="h-24 w-auto object-cover rounded border border-gray-200" alt="Preview">
                 <div class="flex flex-col gap-1">
                     <button type="button" onclick="event.stopPropagation(); openImageBrowser('{{ $pickerId }}')" class="text-blue-500 hover:text-blue-700 text-xs">
-                        <i class="fas fa-exchange-alt"></i> Change
+                        <i class="icon-[tabler--switch-horizontal]"></i> Change
                     </button>
                     <button type="button" onclick="event.stopPropagation(); imgPickerRemove('{{ $pickerId }}')" class="text-red-500 hover:text-red-700 text-xs">
-                        <i class="fas fa-trash-can"></i> Remove
+                        <i class="icon-[tabler--trash]"></i> Remove
                     </button>
                 </div>
             </div>
             {{-- Upload progress --}}
             <div id="{{ $pickerId }}_upload_progress" class="hidden mt-2">
                 <div class="flex items-center gap-2 justify-center">
-                    <i class="fas fa-spinner fa-spin text-blue-500"></i>
+                    <i class="icon-[tabler--loader] animate-spin text-blue-500"></i>
                     <span class="text-sm text-blue-600">Uploading...</span>
                 </div>
             </div>
@@ -67,10 +67,10 @@ $errorClass = 'font-label-caps text-label-caps text-error mt-1 block';
         {{-- Browse button --}}
         <div class="mt-2 flex gap-2">
             <button type="button" onclick="openImageBrowser('{{ $pickerId }}')" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm">
-                <i class="fas fa-images text-xs"></i> Media Library
+                <i class="icon-[tabler--photo] text-xs"></i> Media Library
             </button>
             <label class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm cursor-pointer">
-                <i class="fas fa-upload text-xs"></i> Image
+                <i class="icon-[tabler--upload] text-xs"></i> Image
                 <input type="file" accept="image/*" class="hidden" onchange="handleImageFileSelect(event, '{{ $pickerId }}')">
             </label>
         </div>

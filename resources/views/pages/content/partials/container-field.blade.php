@@ -18,15 +18,15 @@ $isMultiple = $mode === 'multiple';
 $isSingle = $mode === 'single';
 
 $layoutIcons = [
-    'hero' => 'fa-image',
-    'slider' => 'fa-images',
-    'cta' => 'fa-bullhorn',
-    'image_left_right' => 'fa-columns',
-    'text_block' => 'fa-align-left',
-    'gallery' => 'fa-photo-film',
-    'faq' => 'fa-circle-question',
-    'pricing' => 'fa-tags',
-    'footer' => 'fa-shoe-prints',
+    'hero' => 'icon-[tabler--photo]',
+    'slider' => 'icon-[tabler--photo]',
+    'cta' => 'icon-[tabler--speakerphone]',
+    'image_left_right' => 'icon-[tabler--columns]',
+    'text_block' => 'icon-[tabler--align-left]',
+    'gallery' => 'icon-[tabler--photo]',
+    'faq' => 'icon-[tabler--help-circle]',
+    'pricing' => 'icon-[tabler--tag]',
+    'footer' => 'icon-[tabler--shoe]',
 ];
 
 $layoutColors = [
@@ -52,24 +52,24 @@ $layoutColors = [
                 @php
                     $layoutName = $section['_layout'] ?? '';
                     $layoutDef = collect($layouts)->firstWhere('name', $layoutName);
-                    $icon = $layoutIcons[$layoutName] ?? 'fa-puzzle-piece';
+                    $icon = $layoutIcons[$layoutName] ?? 'icon-[tabler--puzzle]';
                     $colorClass = $layoutColors[$layoutName] ?? 'bg-gray-100 text-gray-700 border-gray-200';
                 @endphp
                 <div class="section-item border border-gray-200 rounded-lg bg-white shadow-sm" data-index="{{ $secIdx }}">
                     <div class="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-t-lg cursor-move section-handle select-none">
                         <div class="flex items-center gap-3">
-                            <i class="fas fa-grip-vertical text-gray-300"></i>
+                            <i class="icon-[tabler--grip-vertical] text-gray-300"></i>
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border {{ $colorClass }}">
-                                <i class="fas {{ $icon }} text-[10px]"></i>
+                                <i class="{{ $icon }} text-[10px]"></i>
                                 {{ $layoutDef['label'] ?? $layoutName }}
                             </span>
                         </div>
                         <div class="flex items-center gap-1">
                             <button type="button" onclick="toggleSection(this)" class="p-1.5 text-gray-400 hover:text-gray-600 rounded hover:bg-gray-200 transition-colors" title="Collapse/Expand">
-                                <i class="fas fa-chevron-up text-xs transition-transform"></i>
+                                <i class="icon-[tabler--chevron-up] text-xs transition-transform"></i>
                             </button>
                             <button type="button" onclick="removeSection(this)" class="p-1.5 text-gray-400 hover:text-red-600 rounded hover:bg-red-50 transition-colors" title="Remove Section">
-                                <i class="fas fa-trash-can text-xs"></i>
+                                <i class="icon-[tabler--trash] text-xs"></i>
                             </button>
                         </div>
                     </div>
@@ -103,7 +103,7 @@ $layoutColors = [
         <div class="mt-4 relative" id="add-section-wrapper-{{ $field->name }}">
             <button type="button" onclick="toggleAddMenu('{{ $field->name }}')"
                 class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors">
-                <i class="fas fa-plus text-xs"></i> Add Section
+                <i class="icon-[tabler--plus] text-xs"></i> Add Section
             </button>
 
             <div id="add-menu-{{ $field->name }}" class="hidden absolute left-0 bottom-full mb-2 w-80 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden">
@@ -114,7 +114,7 @@ $layoutColors = [
                 <div class="p-2 max-h-80 overflow-y-auto">
                     @foreach($layouts as $layout)
                         @php
-                            $icon = $layoutIcons[$layout['name']] ?? 'fa-puzzle-piece';
+                            $icon = $layoutIcons[$layout['name']] ?? 'icon-[tabler--puzzle]';
                             $colorClass = $layoutColors[$layout['name']] ?? 'bg-gray-100 text-gray-700';
                         @endphp
                         <button type="button"
@@ -128,7 +128,7 @@ $layoutColors = [
                                 <div class="text-sm font-medium text-gray-800 group-hover:text-blue-600 transition-colors">{{ $layout['label'] ?? $layout['name'] }}</div>
                                 <div class="text-xs text-gray-400 truncate">{{ count($layout['fields'] ?? []) }} fields</div>
                             </div>
-                            <i class="fas fa-plus text-gray-300 group-hover:text-blue-500 text-xs"></i>
+                            <i class="icon-[tabler--plus] text-gray-300 group-hover:text-blue-500 text-xs"></i>
                         </button>
                     @endforeach
                 </div>
@@ -143,7 +143,7 @@ $layoutColors = [
                         <div class="flex items-center justify-between">
                             <span class="text-xs text-gray-400 font-medium">#{{ $itemIdx + 1 }}</span>
                             <button type="button" onclick="this.closest('.repeater-item').remove(); checkRepeaterEmpty('{{ $field->name }}');" class="text-gray-300 hover:text-red-500 transition-colors">
-                                <i class="fas fa-times text-xs"></i>
+                                <i class="icon-[tabler--x] text-xs"></i>
                             </button>
                         </div>
                         @foreach($children as $childField)
@@ -159,7 +159,7 @@ $layoutColors = [
                     </div>
                 @empty
                     <div id="repeater-empty-{{ $field->name }}" class="text-center py-4 text-gray-400 text-xs">
-                        <i class="fas fa-inbox mb-1 block text-lg opacity-30"></i>
+                        <i class="icon-[tabler--inbox] mb-1 block text-lg opacity-30"></i>
                         No items yet. Click "Add" below.
                     </div>
                 @endforelse
@@ -171,7 +171,7 @@ $layoutColors = [
                     <div class="flex items-center justify-between">
                         <span class="text-xs text-gray-400 font-medium">#__IDX_PLUS_1__</span>
                         <button type="button" onclick="this.closest('.repeater-item').remove(); checkRepeaterEmpty('{{ $field->name }}');" class="text-gray-300 hover:text-red-500 transition-colors">
-                            <i class="fas fa-times text-xs"></i>
+                            <i class="icon-[tabler--x] text-xs"></i>
                         </button>
                     </div>
                     @foreach($children as $childField)
@@ -186,7 +186,7 @@ $layoutColors = [
 
             <div class="mt-3 text-right">
                 <button type="button" onclick="addRepeaterItemFromServer('{{ $field->name }}')" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100 transition-colors border border-blue-200">
-                    <i class="fas fa-plus text-[10px]"></i> Add {{ $field->label }}
+                    <i class="icon-[tabler--plus] text-[10px]"></i> Add {{ $field->label }}
                 </button>
             </div>
         </div>
@@ -195,7 +195,7 @@ $layoutColors = [
         <div class="single-container border border-gray-200 rounded-lg bg-white p-4 space-y-3">
             @if($children->isEmpty())
                 <div class="text-center py-6 text-gray-400">
-                    <i class="fas fa-puzzle-piece text-2xl mb-2 block opacity-30"></i>
+                    <i class="icon-[tabler--puzzle] text-2xl mb-2 block opacity-30"></i>
                     <p class="text-sm font-medium">No fields defined for this container</p>
                     <p class="text-xs mt-1">
                         <a href="{{ route('custom-field.getUpdate', $field->id) }}" class="text-blue-500 hover:text-blue-700 underline">
@@ -221,7 +221,7 @@ $layoutColors = [
 
     @if($isFlexible && count($containerData) === 0)
         <div id="empty-state-{{ $field->name }}" class="text-center py-12 text-gray-400">
-            <i class="fas fa-layer-group text-4xl mb-3 block opacity-30"></i>
+            <i class="icon-[tabler--stack] text-4xl mb-3 block opacity-30"></i>
             <p class="text-sm font-medium">No sections yet</p>
             <p class="text-xs mt-1">Click <strong>"Add Section"</strong> to start building your page layout</p>
         </div>

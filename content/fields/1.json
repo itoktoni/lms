@@ -1,10 +1,22 @@
 {
     "id": 1,
-    "name": "slider",
-    "label": "slider",
+    "name": "hero",
+    "label": "Hero Slider",
     "type": "container",
-    "is_required": true,
+    "config": null,
+    "rules": null,
+    "is_required": false,
+    "default_value": null,
     "sort_order": 0,
-    "created_at": "2026-07-24T17:26:47.000000Z",
-    "updated_at": "2026-07-24T17:42:37.000000Z"
+    "parent_id": null,
+    "mode": "multiple",
+    "min": null,
+    "max": null,
+    "collapsed": null,
+    "sortable": null,
+    "cloneable": null,
+    "layouts": null,
+    "type_id": null,
+    "created_at": "2026-07-26 14:36:55",
+    "updated_at": "2026-07-26 14:36:55"
 }

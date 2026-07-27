@@ -24,13 +24,13 @@ $isEdit = isset($model) && $model->exists;
             <div class="col-span-12" id="root-child-fields">
                 <div id="children-root" class="space-y-2"></div>
                 <div id="children-empty-root" class="text-center py-6 text-gray-400 text-sm">
-                    <i class="fas fa-inbox text-2xl mb-2 block opacity-30"></i>
+                    <i class="icon-[tabler--inbox] text-2xl mb-2 block opacity-30"></i>
                     No child fields yet. Click "Add Field" to add fields inside this container.
                 </div>
                 <div class="flex justify-end mt-3">
                     <button type="button" onclick="addChildField('root')"
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100 transition-colors border border-blue-200">
-                        <i class="fas fa-plus text-[10px]"></i> Add Field
+                        <i class="icon-[tabler--plus] text-[10px]"></i> Add Field
                     </button>
                 </div>
             </div>
@@ -97,11 +97,11 @@ $isEdit = isset($model) && $model->exists;
                 + idField
                 + '<div class="flex items-center justify-between px-4 py-2 bg-gray-50 border-b rounded-t-lg">'
                 + '<div class="flex items-center gap-2">'
-                + '<i class="fas fa-grip-vertical text-gray-300 cursor-move"></i>'
+                + '<i class="icon-[tabler--grip-vertical] text-gray-300 cursor-move"></i>'
                 + '<span class="text-xs font-medium text-gray-500">Field #' + (idx + 1) + '</span>'
                 + '</div>'
                 + '<button type="button" onclick="removeChildField(\'' + uid + '\', \'' + parentId + '\')" class="text-gray-300 hover:text-red-500 transition-colors p-1">'
-                + '<i class="fas fa-times text-xs"></i></button>'
+                + '<i class="icon-[tabler--x] text-xs"></i></button>'
                 + '</div>'
                 + '<div class="p-4 grid grid-cols-12 gap-4">'
                 + '<div class="col-span-6">'
@@ -128,7 +128,7 @@ $isEdit = isset($model) && $model->exists;
                 + '<div id="children-empty-' + uid + '" class="text-center py-3 text-gray-400 text-xs">No nested fields yet.</div>'
                 + '<div class="flex justify-end mt-2">'
                 + '<button type="button" onclick="addChildField(\'' + uid + '\')" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded hover:bg-blue-100 border border-blue-200">'
-                + '<i class="fas fa-plus text-[10px]"></i> Add Field</button>'
+                + '<i class="icon-[tabler--plus] text-[10px]"></i> Add Field</button>'
                 + '</div>'
                 + '</div>'
                 + '</div>';

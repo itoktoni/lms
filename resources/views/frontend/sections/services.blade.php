@@ -1,36 +1,39 @@
 @php
-    $title = $data['title'] ?? 'Layanan';
-    $description = $data['description'] ?? '';
-    $items = $data['items'] ?? [];
+    $cards = $data['services'] ?? [];
 @endphp
 
 <section class="py-24 bg-surface-container-low">
     <div class="max-w-7xl mx-auto px-8">
-        <div class="text-center mb-16">
-            <span class="font-label-md text-primary tracking-[0.2em] uppercase mb-4 block">Layanan Kami</span>
-            <h2 class="font-headline-lg text-headline-lg text-on-surface mb-6">{{ $title }}</h2>
-            @if($description)
-                <p class="font-body-lg text-on-surface-variant max-w-2xl mx-auto">{{ $description }}</p>
-            @endif
+        <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+            <div class="max-w-2xl">
+                <div class="w-12 h-1 bg-secondary-container mb-6"></div>
+                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">Pelayanan Kami</h2>
+                <p class="text-on-surface-variant text-body-lg">Solusi teknis terdepan untuk fasilitas kesehatan modern, memastikan setiap alat diagnostik beroperasi dalam batas presisi yang ketat.</p>
+            </div>
+            <a class="text-primary font-label-md font-bold inline-flex items-center gap-2 hover:gap-3 transition-all shrink-0" href="#">
+                Semua Layanan <span class="material-symbols-outlined">arrow_right_alt</span>
+            </a>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            @foreach($items as $index => $item)
-                @if($index % 2 == 0)
-                    <div class="glass-card p-10 rounded-xl flex flex-col justify-center group hover:-translate-y-2 transition-all duration-300">
-                        <h3 class="font-headline-md text-headline-md mb-4">{{ $item['title'] ?? '' }}</h3>
-                        <p class="text-on-surface-variant font-body-md mb-6 leading-relaxed">{{ $item['description'] ?? '' }}</p>
-                        <a href="{{ $item['button_url'] ?? '#' }}" class="inline-flex items-center text-primary font-label-lg group-hover:translate-x-1 transition-transform">
-                            {{ $item['button_text'] ?? 'Pelajari Lebih Lanjut' }}
-                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                        </a>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @foreach($cards as $card)
+                <div class="bg-white rounded-xl p-8 border border-outline-variant/30 hover:shadow-xl transition-all group">
+                    <div class="w-14 h-14 bg-surface-container-low text-primary flex items-center justify-center rounded-lg mb-6 group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-[32px]">{{ $card['icon'] ?? '' }}</span>
                     </div>
-                @else
-                    <div class="flex justify-center items-center p-10 relative">
-                        <div class="w-full aspect-square rounded-xl overflow-hidden shadow-2xl relative">
-                            <img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" src="{{ $item['image'] ?? '' }}" alt="{{ $item['title'] ?? '' }}" />
-                        </div>
-                    </div>
-                @endif
+                    <h3 class="font-headline-md text-headline-md text-on-surface mb-4">{{ $card['title'] ?? '' }}</h3>
+                    <p class="text-on-surface-variant text-[15px] mb-6 leading-relaxed">{{ $card['description'] ?? '' }}</p>
+                    @if(!empty($card['features']))
+                        <div class="h-px bg-outline-variant/30 mb-6"></div>
+                        <ul class="space-y-3 font-body-md text-[13px] text-outline">
+                            @foreach($card['features'] as $feature)
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-secondary-container rounded-full"></span>
+                                    {{ $feature['text'] ?? '' }}
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
             @endforeach
         </div>
     </div>
