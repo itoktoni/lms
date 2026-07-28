@@ -60,7 +60,7 @@ class Type extends BaseModel
 
     public function contents(): HasMany
     {
-        return $this->hasMany(Content::class);
+        return $this->hasMany(Content::class, "content_type_id");
     }
 
     public function sections(): HasMany

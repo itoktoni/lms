@@ -1,0 +1,4 @@
+- Communicates in Indonesian/Bahasa Indonesia. Confidence: 0.9
+- Provides specific URLs and file paths when reporting issues, making problem reports precise and targeted. Confidence: 0.8
+- Reports errors by pasting the complete raw exception dump (full stack trace, SQL queries, headers, request context) rather than summarizing or paraphrasing the problem. Confidence: 0.8
+- Prefers no confirmation prompts for command execution — prefers the most aggressive mode available (dont-ask over auto-accept) and applies it globally. Confidence: 0.95
