@@ -29,6 +29,12 @@ class PublicController extends Controller
 
     public function index()
     {
+
+        if(env('DISABLE_FRONTEND', false))
+        {
+            return redirect()->route('login');
+        }
+
         $menu = Menu::getByLocation('main');
         $contentTypes = Type::where('is_active', true)->get();
 
